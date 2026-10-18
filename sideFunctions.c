@@ -160,8 +160,13 @@ int baseNamePath(char *dest, size_t destSize, char *arg) {
 	if (len >= destSize) return 1;
     if (len == 0) return 1;
 
+	_Bool isCdir = (arg[0] == '.' && len == 1);
+	_Bool isPdir = (arg[0] == '.' && arg[1] == '.' && len == 2);
+	if(isCdir || isPdir) return 1;
+
     size_t right = len - 1;
     while (right > 0 && arg[right] == '/') right--;
+	if (arg[right] == '/' && right == 0) return 1;
 
     size_t left = right;
     while (left > 0 && arg[left - 1] != '/') left--;
