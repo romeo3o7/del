@@ -13,7 +13,7 @@ int concatStringsNoMalloc(char *dest, size_t destSize, const char *s1, const cha
 int main(int argc, char *argv[]) {
 
 	if (argc == 1) {
-		fprintf(stderr,"include an object to delete\ntry 'del --help' for more information\n");
+		fprintf(stderr,"include an object to delete\ntry 'del -h' for more information\n");
 		return EXIT_FAILURE;
 	}
 
