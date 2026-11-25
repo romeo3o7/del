@@ -5,6 +5,8 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <string.h>
+int isDir(const char *obj);
+int conf(const char *prompt);
 int baseNamePath(char *dest, size_t destSize, char *arg);
 int flagHand(char *trash, char* meta, int index , char **args);
 int objectMetadata(const char *meta , const char *objectTrashName ,const char *objectPath);
@@ -107,6 +109,14 @@ int main(int argc, char *argv[]) {
 			}
 		}
 
+		if (isDir(pathObject)) {
+			int confstatus = conf("Remove Directory?");
+			if (confstatus != 0) {
+				status = confstatus == 1 ? 0 : 2;
+				continue;
+			}
+		}
+
 		strcpy(candidateName,objectName);
 		size_t uv = 1;
 		while(1) {
@@ -126,7 +136,6 @@ int main(int argc, char *argv[]) {
 			status = 2;
 			continue;
 		}
-
 	}
 
 	return status;

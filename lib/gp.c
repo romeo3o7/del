@@ -17,7 +17,7 @@ void usage(void) {
 }
 
 int conf(const char *prompt) {
-	printf("%s " , prompt);
+	printf("%s - [y/n]: " , prompt);
 	fflush(stdout);
 	int in = tolower(getc(stdin));
 	switch (in) {

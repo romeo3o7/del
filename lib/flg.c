@@ -18,7 +18,7 @@ int flagHand(char *trash, char* meta, int index , char **args) {
 		if (argLen == 2 && arg[0] == '-' && arg[1] == '-') return 2;
 
 		else if (strcmp("-fr",arg) == 0) {
-			int confstatus = conf("Are You Sure? It Will be Removed Permanently [y/n]: ");
+			int confstatus = conf("Are You Sure? It Will be Removed Permanently");
 			if (confstatus != 0) return confstatus;
 
 			if(!args[index]) {
@@ -33,7 +33,7 @@ int flagHand(char *trash, char* meta, int index , char **args) {
 
 		else if (strcmp("-clr",arg) == 0 ) {
 			char *dirs[] = {trash , meta};
-			int confstatus = conf("Are You Sure? All Trash Content Will be Removed [y/n]: ");
+			int confstatus = conf("Are You Sure? All Trash Content Will be Removed");
 			if (confstatus != 0) return confstatus;
 
 			for (int i = 0; i < 2; i++ ) {

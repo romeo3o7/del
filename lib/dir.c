@@ -6,6 +6,7 @@
 #include <stdio.h>
 int rmobj(const char *obj);
 int clrdir(const char *cd);
+int isDir(const char *obj);
 int viewDir(const char *cd);
 
 int clrdir(const char *cd) {
@@ -34,6 +35,15 @@ int clrdir(const char *cd) {
 
 	closedir(dir);
 	return 0;
+}
+
+int isDir(const char *obj) {
+	struct stat sb;
+	if (lstat(obj,&sb) == -1) {
+		fprintf(stderr,"lstat failed : %s\n",strerror(errno));
+		return -1;
+	}
+	return S_ISDIR(sb.st_mode);
 }
 
 int rmobj(const char *obj) {
