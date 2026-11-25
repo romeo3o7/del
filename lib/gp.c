@@ -22,9 +22,10 @@ int conf(const char *prompt) {
 	int in = tolower(getc(stdin));
 	switch (in) {
 		case 'y':
-		case 'n':
 			return 0;
-		default:
+		case 'n':
 			return 1;
+		default:
+			return -1;
 	}
 }
