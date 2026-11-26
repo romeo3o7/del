@@ -114,7 +114,9 @@ int main(int argc, char *argv[]) {
 			status = 2;
 			continue;
 		} else if (typestat == 1) {
-			int confstatus = conf("Remove Directory?");
+			char promptbuff[512];
+			snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", objectName);
+			int confstatus = conf(promptbuff);
 			if (confstatus != 0) {
 				status = confstatus == 1 ? 0 : 2;
 				continue;
