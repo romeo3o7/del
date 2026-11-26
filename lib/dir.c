@@ -12,24 +12,26 @@ int viewDir(const char *cd);
 int clrdir(const char *cd) {
 	DIR *dir = opendir(cd);
     if (!dir) {
-		fprintf(stderr , "failed to open dir %s : %s" , cd , strerror(errno));
+		fprintf(stderr , "failed to open dir %s : %s\n" , cd , strerror(errno));
 		return 1;
 	}
     struct dirent *ent;
-
 	while ( (ent = readdir(dir)) != NULL) {
 		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
 		char fullPath[PATH_MAX];
 		snprintf(fullPath,sizeof(fullPath),"%s/%s" , cd , ent->d_name);
 		if (ent->d_type == DT_DIR) {
-			// dir
 			clrdir(fullPath);
-			if (rmdir(fullPath) == -1)
-				fprintf(stderr,"failed to remove dir %s: %s" , fullPath, strerror(errno));
+			if (rmdir(fullPath) == -1) {
+				fprintf(stderr,"failed to remove dir %s: %s\n" , fullPath, strerror(errno));
+				return 1;
+			}
 
 		} else  {
-			if (unlink(fullPath) == -1)
-				fprintf(stderr,"failed to remove file %s: %s" , fullPath, strerror(errno));
+			if (unlink(fullPath) == -1) {
+				fprintf(stderr,"failed to remove file %s: %s\n" , fullPath, strerror(errno));
+				return 1;
+			}
 		}
 	}
 
@@ -39,27 +41,25 @@ int clrdir(const char *cd) {
 
 int isDir(const char *obj) {
 	struct stat sb;
-	if (lstat(obj,&sb) == -1) {
-		fprintf(stderr,"lstat failed : %s\n",strerror(errno));
+	if (stat(obj,&sb) == -1) {
+		fprintf(stderr,"object stat: %s\n",strerror(errno));
 		return -1;
 	}
 	return S_ISDIR(sb.st_mode);
 }
 
 int rmobj(const char *obj) {
-	struct stat sb;
-	if (lstat(obj,&sb) == -1) {
-		fprintf(stderr,"lstat failed : %s\n",strerror(errno));
-		return 1;
-	}
-
-	if (S_ISDIR(sb.st_mode)) {
-		clrdir(obj);
-		if (rmdir(obj) == -1)
-			fprintf(stderr,"failed to remove dir %s: %s" , obj, strerror(errno));
+	int objstat = isDir(obj);
+	if ( objstat == -1 ) return 1;
+	else if (objstat) {
+		if (clrdir(obj)) return 1;
+		if (rmdir(obj) == -1) {
+			fprintf(stderr,"failed to remove dir %s: %s\n" , obj, strerror(errno));
+			return 1;
+		}
 	} else {
 		if ( unlink(obj) == -1) {
-			fprintf(stderr,"%s: %s\n","restore->unlink",strerror(errno));
+			fprintf(stderr,"%s: %s\n","restore->unlink\n",strerror(errno));
 			return 1;
 		}
 	}

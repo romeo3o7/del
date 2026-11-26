@@ -109,14 +109,17 @@ int main(int argc, char *argv[]) {
 			}
 		}
 
-		if (isDir(pathObject)) {
+		int typestat = isDir(pathObject);
+		if (typestat == -1) {
+			status = 2;
+			continue;
+		} else if (typestat == 1) {
 			int confstatus = conf("Remove Directory?");
 			if (confstatus != 0) {
 				status = confstatus == 1 ? 0 : 2;
 				continue;
 			}
 		}
-
 		strcpy(candidateName,objectName);
 		size_t uv = 1;
 		while(1) {
@@ -131,7 +134,6 @@ int main(int argc, char *argv[]) {
 			fprintf(stderr,"failed to move''%s': %s\n",objectName,strerror(errno));
 			return 1;
 		}
-
 		if (objectMetadata(meta,candidateName,pathObject)) {
 			status = 2;
 			continue;
