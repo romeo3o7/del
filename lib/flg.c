@@ -33,8 +33,6 @@ int flagHand(char *trash, char* meta, int index , char **args) {
 			fprintf(stderr,"specify an object to remove\n");
 			return -1;
 		}
-		int confstatus = conf("Are You Sure? It Will be Removed Permanently");
-		if (confstatus != 0) return confstatus;
 
 		while(args[index] != NULL) {
 			if (rmobj(args[index++])) return -1;

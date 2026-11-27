@@ -7,6 +7,7 @@
 int rmobj(const char *obj);
 int clrdir(const char *cd);
 int isDir(const char *obj);
+int conf(const char *prompt);
 int viewDir(const char *cd);
 
 int clrdir(const char *cd) {
@@ -51,6 +52,10 @@ int isDir(const char *obj) {
 int rmobj(const char *obj) {
 	int objstat = isDir(obj);
 	if ( objstat == -1 ) return 1;
+
+	int confstatus = conf("Are You Sure? It Will be Removed Permanently");
+	if (confstatus != 0) return confstatus;
+
 	else if (objstat) {
 		if (clrdir(obj)) return 1;
 		if (rmdir(obj) == -1) {
