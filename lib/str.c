@@ -1,10 +1,10 @@
 #include <string.h>
 #include <stdio.h>
 
-int baseNamePath(char *dest, size_t destSize, char *arg);
-int concatStringsNoMalloc(char *dest, size_t destSize, const char *s1, const char *s2);
+int baseName(char *dest, size_t destSize, char *arg);
+int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
 
-int concatStringsNoMalloc(char *dest, size_t destSize, const char *s1, const char *s2) {
+int catStrings(char *dest, size_t destSize, const char *s1, const char *s2) {
 	if(destSize == 0) return 1;
 	size_t s1Size = strlen(s1);
 	size_t s2Size = strlen(s2);
@@ -20,7 +20,7 @@ int concatStringsNoMalloc(char *dest, size_t destSize, const char *s1, const cha
 	return 0;
 }
 
-int baseNamePath(char *dest, size_t destSize, char *arg) {
+int baseName(char *dest, size_t destSize, char *arg) {
     size_t len = strlen(arg);
 	if (len >= destSize) return 1;
     if (len == 0) return 1;

@@ -5,15 +5,15 @@
 #include <time.h>
 #include <unistd.h>
 #include <stdio.h>
-int concatStringsNoMalloc(char *dest, size_t destSize, const char *s1, const char *s2);
-int objectMetadata(const char *meta , const char *objectTrashName ,const char *objectPath);
+int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
+int objmd(const char *meta , const char *objectTrashName ,const char *objectPath);
 
-int objectMetadata(const char *meta , const char *objectTrashName ,const char *objectPath) {
+int objmd(const char *meta , const char *objectTrashName ,const char *objectPath) {
 	char metadataPath[PATH_MAX];
-	if (concatStringsNoMalloc(metadataPath, sizeof(metadataPath),meta,objectTrashName)) return 1;
+	if (catStrings(metadataPath, sizeof(metadataPath),meta,objectTrashName)) return 1;
 
 	char file[PATH_MAX];
-	if (concatStringsNoMalloc(file,sizeof(file) , metadataPath , ".trashinfo")) return 1;
+	if (catStrings(file,sizeof(file) , metadataPath , ".trashinfo")) return 1;
 
 	int fd = open(file, O_WRONLY | O_CREAT,0600);
 	if (fd < 0) {
@@ -24,7 +24,7 @@ int objectMetadata(const char *meta , const char *objectTrashName ,const char *o
 	char *x = "[Trash Info]\nPath=";
 
 	char data[PATH_MAX + NAME_MAX + 32];
-	if (concatStringsNoMalloc(data,sizeof(data),x,objectPath)) {
+	if (catStrings(data,sizeof(data),x,objectPath)) {
 		close(fd);
 		return 1;
 	}
@@ -44,7 +44,7 @@ int objectMetadata(const char *meta , const char *objectTrashName ,const char *o
 
 	char *y = "DeletionDate=";
 
-	if (concatStringsNoMalloc(data + dlen ,sizeof(data) - dlen ,y,deletionTime)) {
+	if (catStrings(data + dlen ,sizeof(data) - dlen ,y,deletionTime)) {
 		close(fd);
 		return 1;
 	}

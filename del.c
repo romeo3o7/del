@@ -7,13 +7,12 @@
 #include <string.h>
 int isDir(const char *obj);
 int conf(const char *prompt);
-int baseNamePath(char *dest, size_t destSize, char *arg);
-int flagHand(char *trash, char* meta, int index , char **args);
-int objectMetadata(const char *meta , const char *objectTrashName ,const char *objectPath);
-int concatStringsNoMalloc(char *dest, size_t destSize, const char *s1, const char *s2);
+int baseName(char *dest, size_t destSize, char *arg);
+int flagHand(char *trashPath, char* metaPath, int index , char **args);
+int objmd(const char *metaPath , const char *objectTrashName ,const char *objectPath);
+int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
 
 int main(int argc, char *argv[]) {
-
 	if (argc == 1) {
 		fprintf(stderr,"include an object to delete\ntry 'del -h' for more information\n");
 		return EXIT_FAILURE;
@@ -40,7 +39,7 @@ int main(int argc, char *argv[]) {
 	if(!xdgData) {
 		char *homePath = getenv("HOME");
 		if (!homePath) return EXIT_FAILURE;
-		if (concatStringsNoMalloc(dataPath,sizeof(dataPath),homePath,"/.local/share")) return EXIT_FAILURE;
+		if (catStrings(dataPath,sizeof(dataPath),homePath,"/.local/share")) return EXIT_FAILURE;
 	} else {
 		size_t xdgSize = strlen(xdgData);
 		if (xdgSize >= sizeof(dataPath)) {
@@ -50,18 +49,18 @@ int main(int argc, char *argv[]) {
 		strcpy(dataPath,xdgData);
 	}
 
-	char trash[PATH_MAX];
-	if (concatStringsNoMalloc(trash,sizeof(trash),dataPath,"/Trash/files/")) return EXIT_FAILURE;
+	char trashPath[PATH_MAX];
+	if (catStrings(trashPath,sizeof(trashPath),dataPath,"/Trash/files/")) return EXIT_FAILURE;
 
-	if ( access(trash , F_OK) < 0 ) {
+	if ( access(trashPath , F_OK) < 0 ) {
 		fprintf(stderr,"Trash Directory Access: %s\n", strerror(errno));
 		return EXIT_FAILURE;
 	}
 
-	char meta[PATH_MAX];
-	if (concatStringsNoMalloc(meta,sizeof(meta),dataPath,"/Trash/info/")) return EXIT_FAILURE;
+	char metaPath[PATH_MAX];
+	if (catStrings(metaPath,sizeof(metaPath),dataPath,"/Trash/info/")) return EXIT_FAILURE;
 
-	if ( access(meta , F_OK) < 0 ) {
+	if ( access(metaPath , F_OK) < 0 ) {
 		fprintf(stderr,"Meta Directory Access: %s\n", strerror(errno));
 		return EXIT_FAILURE;
 	}
@@ -72,22 +71,22 @@ int main(int argc, char *argv[]) {
 		char *arg = argv[i];
 
 		if (!disableFlag) {
-			int flagReturn = flagHand(trash,meta,i,argv);
+			int flagReturn = flagHand(trashPath,metaPath,i,argv);
 			switch(flagReturn) {
 				case  0: break;
 				case -1: return 2;
 				case  1: return 0;
 				case  2: disableFlag = 1; continue;
-				default: return 2;
+				default: return 1;
 			}
 		}
 
-		char pathObject      [PATH_MAX];
-		char newPathObject   [PATH_MAX];
+		char objectPath      [PATH_MAX];
+		char newObjectPath   [PATH_MAX];
 		char objectName      [NAME_MAX];
 		char candidateName   [NAME_MAX];
 
-		if (baseNamePath(objectName,sizeof(objectName) , arg)) {
+		if (baseName(objectName,sizeof(objectName),arg)) {
 			fprintf(stderr,"base name for %s failed\n",arg);
 			status = 2;
 			continue;
@@ -95,21 +94,21 @@ int main(int argc, char *argv[]) {
 
 		if ( arg[0] == '/' ) {
 			size_t alen = strlen(arg);
-			if (alen >= sizeof(pathObject)) {
+			if (alen >= sizeof(objectPath)) {
 				fprintf(stderr,"full path Argument is too Large\n");
 				status = 2;
 				continue;
 			}
-			strcpy(pathObject,arg);
+			strcpy(objectPath,arg);
 
 		} else {
-			if (concatStringsNoMalloc(pathObject,sizeof(pathObject) , path,arg)) {
+			if (catStrings(objectPath,sizeof(objectPath) , path,arg)) {
 				status = 2;
 				continue;
 			}
 		}
 
-		int typestat = isDir(pathObject);
+		int typestat = isDir(objectPath);
 		if (typestat == -1) {
 			status = 2;
 			continue;
@@ -123,20 +122,21 @@ int main(int argc, char *argv[]) {
 			}
 		}
 		strcpy(candidateName,objectName);
-		size_t uv = 1;
+		size_t uniqueValue = 1;
 		while(1) {
-			if (concatStringsNoMalloc(newPathObject, sizeof(newPathObject), trash,candidateName)) return 1;
-			if (renameat2(0,pathObject,0,newPathObject,RENAME_NOREPLACE) == 0) break;
+			if (catStrings(newObjectPath, sizeof(newObjectPath), trashPath,candidateName)) return 1;
+			if (renameat2(0,objectPath,0,newObjectPath,RENAME_NOREPLACE) == 0) break;
 			if (errno == EEXIST) {
 				char id[32];
-				snprintf(id,sizeof(id),".%zu" , uv++);
-				if (concatStringsNoMalloc(candidateName, sizeof(candidateName),objectName , id )) return 1;
+				snprintf(id,sizeof(id),".%zu" , uniqueValue++);
+				if (catStrings(candidateName, sizeof(candidateName),objectName , id )) return 1;
 				continue;
 			}
 			fprintf(stderr,"failed to move''%s': %s\n",objectName,strerror(errno));
 			return 1;
 		}
-		if (objectMetadata(meta,candidateName,pathObject)) {
+
+		if (objmd(metaPath,candidateName,objectPath)) {
 			status = 2;
 			continue;
 		}

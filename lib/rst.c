@@ -5,20 +5,20 @@
 #include <string.h>
 #include <unistd.h>
 #include <stdio.h>
-int concatStringsNoMalloc(char *dest, size_t destSize, const char *s1, const char *s2);
+int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
 int rsobj(char *arg, char *trash, char* meta);
 
 int rsobj(char *arg, char *trash, char* meta) {
 	char Tpath[PATH_MAX];
-	if (concatStringsNoMalloc(Tpath,sizeof(Tpath),trash,arg))
+	if (catStrings(Tpath,sizeof(Tpath),trash,arg))
 		return 1;
 
 	char Mname[NAME_MAX];
-	if(concatStringsNoMalloc(Mname,sizeof(Mname),arg,".trashinfo"))
+	if(catStrings(Mname,sizeof(Mname),arg,".trashinfo"))
 		return 1;
 
 	char Mpath[PATH_MAX];
-	if (concatStringsNoMalloc(Mpath,sizeof(Mpath),meta,Mname))
+	if (catStrings(Mpath,sizeof(Mpath),meta,Mname))
 		return 1;
 
 	int fd = open(Mpath,O_RDONLY);
