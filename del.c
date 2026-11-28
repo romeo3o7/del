@@ -7,6 +7,7 @@
 #include <string.h>
 int isDir(const char *obj);
 int conf(const char *prompt);
+int malname(char *name);
 int baseName(char *dest, size_t destSize, char *arg);
 int flagHand(char *trashPath, char* metaPath, int index , char **args);
 int objmd(const char *metaPath , const char *objectTrashName ,const char *objectPath);
@@ -86,12 +87,7 @@ int main(int argc, char *argv[]) {
 		char objectName      [NAME_MAX];
 		char candidateName   [NAME_MAX];
 
-		if (baseName(objectName,sizeof(objectName),arg)) {
-			fprintf(stderr,"base name for %s failed\n",arg);
-			status = 2;
-			continue;
-		}
-
+		// abslute path
 		if ( arg[0] == '/' ) {
 			size_t alen = strlen(arg);
 			if (alen >= sizeof(objectPath)) {
@@ -106,6 +102,18 @@ int main(int argc, char *argv[]) {
 				status = 2;
 				continue;
 			}
+		}
+
+		if (baseName(objectName,sizeof(objectName),arg)) {
+			fprintf(stderr,"base name for %s failed\n",arg);
+			status = 2;
+			continue;
+		}
+
+		if (malname(objectName)) {
+			fprintf(stderr,"possible malcoius name: %s\n",arg);
+			status = 2;
+			continue;
 		}
 
 		int typestat = isDir(objectPath);

@@ -8,9 +8,9 @@ int clrdir(const char *cd);
 int rsobj(char *arg, char *trash, char* meta);
 int flagHand(char *trash, char* meta, int index , char **args);
 
+/* 0 if main take controle. 1 succesful flag, -1 flag fails or not found
+ * 2 to disable flags */
 int flagHand(char *trash, char* meta, int index , char **args) {
-	/* 0 if main take controle. 1 succesful flag, -1 flag fails or not found
-	 * 2 to disable flags */
 	char *arg = args[index];
 	size_t argLen = strlen(arg);
 	if ( arg[0] != '-' ) return 0;
