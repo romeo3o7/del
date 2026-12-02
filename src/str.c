@@ -1,17 +1,7 @@
 #include <string.h>
 #include <stdio.h>
-int malname(char *name);
 int baseName(char *dest, size_t destSize, char *arg);
 int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
-
-int malname(char *name) {
-	size_t len = strlen(name);
-    if (len == 0) return 1;
-	_Bool isCdir = (name[0] == '.' && len == 1);
-	_Bool isPdir = (name[0] == '.' && name[1] == '.' && len == 2);
-	if(isCdir || isPdir) return 1;
-	return 0;
-}
 
 int catStrings(char *dest, size_t destSize, const char *s1, const char *s2) {
 	if(destSize == 0) return 1;
@@ -26,6 +16,7 @@ int catStrings(char *dest, size_t destSize, const char *s1, const char *s2) {
 	dest[s1Size + s2Size] = '\0';
 	return 0;
 }
+
 int baseName(char *dest, size_t destSize, char *arg) {
     size_t len = strlen(arg);
     if (len == 0) return 1;
@@ -40,7 +31,6 @@ int baseName(char *dest, size_t destSize, char *arg) {
     while (left > 0 && arg[left - 1] != '/') left--;
 	// how much to copy
     size_t delta = right - left + 1;
-
     memcpy(dest, arg + left, delta);
     dest[delta] = '\0';
     return 0;

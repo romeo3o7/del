@@ -5,15 +5,10 @@
 #include <string.h>
 #include <unistd.h>
 #include <stdio.h>
-int malname(char *name);
 int rsobj(char *arg, char *trash, char* meta);
 int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
 
 int rsobj(char *arg, char *trash, char* meta) {
-	if (malname(arg)) {
-		fprintf(stderr,"possible malcoius name\n");
-		return 1;
-	}
 
 	char objmdfile    [NAME_MAX];
 	char objmdPath    [PATH_MAX];

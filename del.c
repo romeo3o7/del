@@ -7,7 +7,7 @@
 #include <string.h>
 int isDir(const char *obj);
 int conf(const char *prompt);
-int malname(char *name);
+int baddir(char *name);
 int baseName(char *dest, size_t destSize, char *arg);
 int flagHand(char *trashPath, char* metaPath, int index , char **args);
 int objmd(const char *metaPath , const char *objectTrashName ,const char *objectPath);
@@ -19,22 +19,7 @@ int main(int argc, char *argv[]) {
 		return EXIT_FAILURE;
 	}
 
-	char path[PATH_MAX];
-	if (getcwd(path , sizeof path) == NULL) {
-		fprintf(stderr,"getcwd: %s\n", strerror(errno));
-		return EXIT_FAILURE;
-	}
-
-	size_t size = strlen(path);
-	if (size + 2 > sizeof(path)) {
-		fprintf(stderr,"slash will overflow\n");
-		return EXIT_FAILURE;
-	}
-	path[size] = '/';
-	path[size + 1] = '\0';
-
 	char dataPath[PATH_MAX];
-
 	char *xdgData = getenv("XDG_DATA_HOME");
 
 	if(!xdgData) {
@@ -87,31 +72,14 @@ int main(int argc, char *argv[]) {
 		char objectName      [NAME_MAX];
 		char candidateName   [NAME_MAX];
 
-		// abslute path
-		if ( arg[0] == '/' ) {
-			size_t alen = strlen(arg);
-			if (alen >= sizeof(objectPath)) {
-				fprintf(stderr,"full path Argument is too Large\n");
-				status = 2;
-				continue;
-			}
-			strcpy(objectPath,arg);
-
-		} else {
-			if (catStrings(objectPath,sizeof(objectPath) , path,arg)) {
-				status = 2;
-				continue;
-			}
-		}
-
-		if (baseName(objectName,sizeof(objectName),arg)) {
-			fprintf(stderr,"base name for %s failed\n",arg);
+		if (realpath(arg,objectPath) == NULL) {
+			printf("Path: %s\n",strerror(errno));
 			status = 2;
 			continue;
 		}
 
-		if (malname(objectName)) {
-			fprintf(stderr,"possible malcoius name: %s\n",arg);
+		if (baseName(objectName,sizeof(objectName),arg)) {
+			fprintf(stderr,"base name for %s failed\n",arg);
 			status = 2;
 			continue;
 		}
