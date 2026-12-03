@@ -48,24 +48,24 @@ int main(int argc, char *argv[]) {
 
 		if (realpath(arg,objectPath) == NULL) {
 			printf("Path: %s\n",strerror(errno));
-			setANDcontinue(2);
+			setANDcontinue(2)
 		}
 
 		if (baseName(objectName,sizeof(objectName),arg)) {
 			fprintf(stderr,"base name for %s failed\n",arg);
-			setANDcontinue(2);
+			setANDcontinue(2)
 		}
 
 		int typestat = isDir(objectPath);
 		if (typestat == -1) {
-			setANDcontinue(2);
+			setANDcontinue(2)
 		}
 		else if (typestat == 1) {
 			char promptbuff[512];
 			snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", objectName);
 			int confstatus = conf(promptbuff);
 			if (confstatus != 0) {
-				setANDcontinue(confstatus == 1 ? 0 : 2);
+				setANDcontinue(confstatus == 1 ? 0 : 2)
 			}
 		}
 		strcpy(candidateName,objectName);
@@ -84,7 +84,7 @@ int main(int argc, char *argv[]) {
 		}
 
 		if (objmd(metaPath,candidateName,objectPath)) {
-			setANDcontinue(2);
+			setANDcontinue(2)
 		}
 	}
 
