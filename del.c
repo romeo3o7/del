@@ -16,7 +16,7 @@ int gettrash(char *trashPath, char *metaPath, char *homepath);
 
 int main(int argc, char *argv[]) {
 	if (argc == 1) {
-		fprintf(stderr,"include an object to delete\ntry 'del -h' for more information\n");
+		fprintf(stderr,"del: include an object to delete\ntry 'del -h' for more information\n");
 		return EXIT_FAILURE;
 	}
 
@@ -48,15 +48,15 @@ int main(int argc, char *argv[]) {
 		char candidateName   [NAME_MAX];
 
 		if (realpath(arg,objectPath) == NULL) {
-			printf("Path: %s\n",strerror(errno));
+			printf("del: %s\n",strerror(errno));
 			setANDcontinue(2)
 		}
 		if (nothome(homePath,objectPath)) {
-			fprintf(stderr,"Not your home directory, rejecting\n");
+			fprintf(stderr,"del: operation not allowed\n");
 			setANDcontinue(2)
 		}
 		if (baseName(objectName,sizeof(objectName),arg)) {
-			fprintf(stderr,"base name for %s failed\n",arg);
+			fprintf(stderr,"del: base name for %s failed\n",arg);
 			setANDcontinue(2)
 		}
 		int typestat = isDir(objectPath);
@@ -82,7 +82,7 @@ int main(int argc, char *argv[]) {
 				if (catStrings(candidateName, sizeof(candidateName),objectName , id )) return EXIT_FAILURE;
 				continue;
 			}
-			fprintf(stderr,"failed to move''%s': %s\n",objectName,strerror(errno));
+			fprintf(stderr,"del: failed to move''%s': %s\n",objectName,strerror(errno));
 			return EXIT_FAILURE;
 		}
 
