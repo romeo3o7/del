@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stdio.h>
+int nothome(char *home,char *path);
 int baseName(char *dest, size_t destSize, char *arg);
 int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
 
@@ -35,3 +36,11 @@ int baseName(char *dest, size_t destSize, char *arg) {
     dest[delta] = '\0';
     return 0;
 }
+
+int nothome(char *home,char *path)
+{
+	size_t homelen = strlen(home);
+	if (strncmp(home,path,homelen) != 0) return 1;
+	return 0;
+}
+

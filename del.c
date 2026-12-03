@@ -7,7 +7,7 @@
 #include <string.h>
 int isDir(const char *obj);
 int conf(const char *prompt);
-int baddir(char *name);
+int nothome(char *home,char *path);
 int baseName(char *dest, size_t destSize, char *arg);
 int flagHand(char *trashPath, char* metaPath, int index , char **args);
 int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
@@ -51,12 +51,14 @@ int main(int argc, char *argv[]) {
 			printf("Path: %s\n",strerror(errno));
 			setANDcontinue(2)
 		}
-
+		if (nothome(homePath,objectPath)) {
+			fprintf(stderr,"Not your home directory, rejecting\n");
+			setANDcontinue(2)
+		}
 		if (baseName(objectName,sizeof(objectName),arg)) {
 			fprintf(stderr,"base name for %s failed\n",arg);
 			setANDcontinue(2)
 		}
-
 		int typestat = isDir(objectPath);
 		if (typestat == -1) {
 			setANDcontinue(2)

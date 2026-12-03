@@ -26,11 +26,16 @@ int gettrash(char *trashPath, char *metaPath, char *homepath)
 		fprintf(stderr,"Home path too large, rejecting\n");
 		return 1;
 	}
-	memcpy(homepath,envhome,envsize + 1);
-
+	memcpy(homepath,envhome,envsize);
+	if (homepath[envsize-1] != '/') {
+		homepath[envsize] = '/';
+		homepath[envsize + 1] = '\0';
+	} else {
+		homepath[envsize] = '\0';
+	}
 	char *xdgData = getenv("XDG_DATA_HOME");
 	if(!xdgData || xdgData[0] == '\0') {
-		if (catStrings(dataPath,sizeof(dataPath),homepath,"/.local/share")) return 1;
+		if (catStrings(dataPath,sizeof(dataPath),homepath,".local/share")) return 1;
 	} else {
 		size_t xdgSize = strlen(xdgData);
 		if (xdgSize >= sizeof(dataPath)) {
