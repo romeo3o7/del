@@ -1,5 +1,6 @@
-#include <errno.h>
 #include <dirent.h>
+#include <stdlib.h>
+#include <errno.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -9,6 +10,40 @@ int clrdir(const char *cd);
 int isDir(const char *obj);
 int conf(const char *prompt);
 int viewDir(const char *cd);
+int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
+int gettrash(char *trashPath, size_t tpathsize, char *metaPath, size_t mpathsize);
+
+int gettrash(char *trashPath, size_t tpathsize, char *metaPath, size_t mpathsize) {
+	char dataPath[PATH_MAX];
+	char *xdgData = getenv("XDG_DATA_HOME");
+	if(!xdgData) {
+		char *homePath = getenv("HOME");
+		if (!homePath) return 1;
+		if (catStrings(dataPath,sizeof(dataPath),homePath,"/.local/share")) return 1;
+	} else {
+		size_t xdgSize = strlen(xdgData);
+		if (xdgSize >= sizeof(dataPath)) {
+			fprintf(stderr,"XDG_DATA Path is too Large\n");
+			return 1;
+		}
+		strcpy(dataPath,xdgData);
+	}
+
+	if (catStrings(trashPath,tpathsize,dataPath,"/Trash/files/")) return 1;
+
+	if ( access(trashPath , F_OK) < 0 ) {
+		fprintf(stderr,"Trash Directory Access: %s\n", strerror(errno));
+		return 1;
+	}
+
+	if (catStrings(metaPath,mpathsize,dataPath,"/Trash/info/")) return 1;
+
+	if ( access(metaPath , F_OK) < 0 ) {
+		fprintf(stderr,"Meta Directory Access: %s\n", strerror(errno));
+		return 1;
+	}
+	return 0;
+}
 
 int clrdir(const char *cd) {
 	DIR *dir = opendir(cd);

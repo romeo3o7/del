@@ -2,7 +2,6 @@
 #include <linux/limits.h>
 #include <stdlib.h>
 #include <errno.h>
-#include <unistd.h>
 #include <stdio.h>
 #include <string.h>
 int isDir(const char *obj);
@@ -10,8 +9,9 @@ int conf(const char *prompt);
 int baddir(char *name);
 int baseName(char *dest, size_t destSize, char *arg);
 int flagHand(char *trashPath, char* metaPath, int index , char **args);
-int objmd(const char *metaPath , const char *objectTrashName ,const char *objectPath);
 int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
+int gettrash(char *trashPath, size_t tpathsize, char *metaPath, size_t mpathsize);
+int objmd(const char *metaPath , const char *objectTrashName ,const char *objectPath);
 
 int main(int argc, char *argv[]) {
 	if (argc == 1) {
@@ -19,40 +19,13 @@ int main(int argc, char *argv[]) {
 		return EXIT_FAILURE;
 	}
 
-	char dataPath[PATH_MAX];
-	char *xdgData = getenv("XDG_DATA_HOME");
-
-	if(!xdgData) {
-		char *homePath = getenv("HOME");
-		if (!homePath) return EXIT_FAILURE;
-		if (catStrings(dataPath,sizeof(dataPath),homePath,"/.local/share")) return EXIT_FAILURE;
-	} else {
-		size_t xdgSize = strlen(xdgData);
-		if (xdgSize >= sizeof(dataPath)) {
-			fprintf(stderr,"XDG_DATA Path is too Large\n");
-			return EXIT_FAILURE;
-		}
-		strcpy(dataPath,xdgData);
-	}
-
 	char trashPath[PATH_MAX];
-	if (catStrings(trashPath,sizeof(trashPath),dataPath,"/Trash/files/")) return EXIT_FAILURE;
-
-	if ( access(trashPath , F_OK) < 0 ) {
-		fprintf(stderr,"Trash Directory Access: %s\n", strerror(errno));
-		return EXIT_FAILURE;
-	}
-
 	char metaPath[PATH_MAX];
-	if (catStrings(metaPath,sizeof(metaPath),dataPath,"/Trash/info/")) return EXIT_FAILURE;
+	if (gettrash(trashPath,sizeof(trashPath),metaPath,sizeof(metaPath))) return EXIT_FAILURE;
 
-	if ( access(metaPath , F_OK) < 0 ) {
-		fprintf(stderr,"Meta Directory Access: %s\n", strerror(errno));
-		return EXIT_FAILURE;
-	}
-
-	_Bool disableFlag = 0;
 	int status = 0;
+	_Bool disableFlag = 0;
+
 	for (int i = 1; i < argc; i++) {
 		char *arg = argv[i];
 
