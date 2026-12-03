@@ -1,4 +1,5 @@
 #define _GNU_SOURCE
+#define setANDcontinue(val) { status = (val); continue; }
 #include <linux/limits.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -36,7 +37,7 @@ int main(int argc, char *argv[]) {
 				case -1: return 2;
 				case  1: return 0;
 				case  2: disableFlag = 1; continue;
-				default: return 1;
+				default: return EXIT_FAILURE;
 			}
 		}
 
@@ -47,47 +48,43 @@ int main(int argc, char *argv[]) {
 
 		if (realpath(arg,objectPath) == NULL) {
 			printf("Path: %s\n",strerror(errno));
-			status = 2;
-			continue;
+			setANDcontinue(2);
 		}
 
 		if (baseName(objectName,sizeof(objectName),arg)) {
 			fprintf(stderr,"base name for %s failed\n",arg);
-			status = 2;
-			continue;
+			setANDcontinue(2);
 		}
 
 		int typestat = isDir(objectPath);
 		if (typestat == -1) {
-			status = 2;
-			continue;
-		} else if (typestat == 1) {
+			setANDcontinue(2);
+		}
+		else if (typestat == 1) {
 			char promptbuff[512];
 			snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", objectName);
 			int confstatus = conf(promptbuff);
 			if (confstatus != 0) {
-				status = confstatus == 1 ? 0 : 2;
-				continue;
+				setANDcontinue(confstatus == 1 ? 0 : 2);
 			}
 		}
 		strcpy(candidateName,objectName);
 		size_t uniqueValue = 1;
 		while(1) {
-			if (catStrings(newObjectPath, sizeof(newObjectPath), trashPath,candidateName)) return 1;
+			if (catStrings(newObjectPath, sizeof(newObjectPath), trashPath,candidateName)) return EXIT_FAILURE;
 			if (renameat2(0,objectPath,0,newObjectPath,RENAME_NOREPLACE) == 0) break;
 			if (errno == EEXIST) {
 				char id[32];
 				snprintf(id,sizeof(id),".%zu" , uniqueValue++);
-				if (catStrings(candidateName, sizeof(candidateName),objectName , id )) return 1;
+				if (catStrings(candidateName, sizeof(candidateName),objectName , id )) return EXIT_FAILURE;
 				continue;
 			}
 			fprintf(stderr,"failed to move''%s': %s\n",objectName,strerror(errno));
-			return 1;
+			return EXIT_FAILURE;
 		}
 
 		if (objmd(metaPath,candidateName,objectPath)) {
-			status = 2;
-			continue;
+			setANDcontinue(2);
 		}
 	}
 
