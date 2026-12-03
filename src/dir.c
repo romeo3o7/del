@@ -11,15 +11,26 @@ int isDir(const char *obj);
 int conf(const char *prompt);
 int viewDir(const char *cd);
 int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
-int gettrash(char *trashPath, size_t tpathsize, char *metaPath, size_t mpathsize);
+int gettrash(char *trashPath, char *metaPath, char *homepath);
 
-int gettrash(char *trashPath, size_t tpathsize, char *metaPath, size_t mpathsize) {
+int gettrash(char *trashPath, char *metaPath, char *homepath)
+{
 	char dataPath[PATH_MAX];
+	char *envhome = getenv("HOME");
+	if (!envhome || envhome[0] == '\0' ) {
+		fprintf(stderr,"User home directory not defined\n");
+		return 1;
+	}
+	size_t envsize = strlen(envhome);
+	if (envsize >= PATH_MAX ) {
+		fprintf(stderr,"Home path too large, rejecting\n");
+		return 1;
+	}
+	memcpy(homepath,envhome,envsize + 1);
+
 	char *xdgData = getenv("XDG_DATA_HOME");
-	if(!xdgData) {
-		char *homePath = getenv("HOME");
-		if (!homePath) return 1;
-		if (catStrings(dataPath,sizeof(dataPath),homePath,"/.local/share")) return 1;
+	if(!xdgData || xdgData[0] == '\0') {
+		if (catStrings(dataPath,sizeof(dataPath),homepath,"/.local/share")) return 1;
 	} else {
 		size_t xdgSize = strlen(xdgData);
 		if (xdgSize >= sizeof(dataPath)) {
@@ -29,14 +40,14 @@ int gettrash(char *trashPath, size_t tpathsize, char *metaPath, size_t mpathsize
 		strcpy(dataPath,xdgData);
 	}
 
-	if (catStrings(trashPath,tpathsize,dataPath,"/Trash/files/")) return 1;
+	if (catStrings(trashPath,PATH_MAX,dataPath,"/Trash/files/")) return 1;
 
 	if ( access(trashPath , F_OK) < 0 ) {
 		fprintf(stderr,"Trash Directory Access: %s\n", strerror(errno));
 		return 1;
 	}
 
-	if (catStrings(metaPath,mpathsize,dataPath,"/Trash/info/")) return 1;
+	if (catStrings(metaPath,PATH_MAX,dataPath,"/Trash/info/")) return 1;
 
 	if ( access(metaPath , F_OK) < 0 ) {
 		fprintf(stderr,"Meta Directory Access: %s\n", strerror(errno));
@@ -45,7 +56,8 @@ int gettrash(char *trashPath, size_t tpathsize, char *metaPath, size_t mpathsize
 	return 0;
 }
 
-int clrdir(const char *cd) {
+int clrdir(const char *cd)
+{
 	DIR *dir = opendir(cd);
     if (!dir) {
 		fprintf(stderr , "failed to open dir %s : %s\n" , cd , strerror(errno));
@@ -75,7 +87,8 @@ int clrdir(const char *cd) {
 	return 0;
 }
 
-int isDir(const char *obj) {
+int isDir(const char *obj)
+{
 	struct stat sb;
 	if (stat(obj,&sb) == -1) {
 		fprintf(stderr,"object stat: %s\n",strerror(errno));
@@ -84,7 +97,8 @@ int isDir(const char *obj) {
 	return S_ISDIR(sb.st_mode);
 }
 
-int rmobj(const char *obj) {
+int rmobj(const char *obj)
+{
 	int objstat = isDir(obj);
 	if ( objstat == -1 ) return 1;
 
@@ -106,7 +120,8 @@ int rmobj(const char *obj) {
 	return 0;
 }
 
-int viewDir(const char *cd) {
+int viewDir(const char *cd)
+{
     DIR *dir;
     struct dirent *ent;
 

@@ -11,8 +11,8 @@ int baddir(char *name);
 int baseName(char *dest, size_t destSize, char *arg);
 int flagHand(char *trashPath, char* metaPath, int index , char **args);
 int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
-int gettrash(char *trashPath, size_t tpathsize, char *metaPath, size_t mpathsize);
 int objmd(const char *metaPath , const char *objectTrashName ,const char *objectPath);
+int gettrash(char *trashPath, char *metaPath, char *homepath);
 
 int main(int argc, char *argv[]) {
 	if (argc == 1) {
@@ -22,7 +22,8 @@ int main(int argc, char *argv[]) {
 
 	char trashPath[PATH_MAX];
 	char metaPath[PATH_MAX];
-	if (gettrash(trashPath,sizeof(trashPath),metaPath,sizeof(metaPath))) return EXIT_FAILURE;
+	char homePath[PATH_MAX];
+	if (gettrash(trashPath,metaPath,homePath)) return EXIT_FAILURE;
 
 	int status = 0;
 	_Bool disableFlag = 0;
