@@ -9,15 +9,15 @@
 #include "include/obj.h"
 #include "include/gp.h"
 
-int rstObj(const char *arg, const char *trash, const char* meta)
+int rstObj(SystemPaths *syspaths, const char* arg)
 {
 	char objmdfile       [NAME_MAX];
 	char objmdPath       [PATH_MAX];
 	char objTrashPath    [PATH_MAX];
 	char objOriginalPath [PATH_MAX];
-	if (catStrings(objTrashPath,sizeof(objTrashPath),trash,arg)) return 1;
+	if (catStrings(objTrashPath,sizeof(objTrashPath),syspaths->trashPath,arg)) return 1;
 	if (catStrings(objmdfile,sizeof(objmdfile),arg,".trashinfo")) return 1;
-	if (catStrings(objmdPath,sizeof(objmdPath),meta,objmdfile)) return 1;
+	if (catStrings(objmdPath,sizeof(objmdPath),syspaths->metaPath,objmdfile)) return 1;
 	if (readmdpath(objmdPath,objOriginalPath)) return 1;
 	if (renameat2(0,objTrashPath,0,objOriginalPath,RENAME_NOREPLACE)) {
 		fprintf(stderr,"restore->move: %s\n",strerror(errno));
@@ -30,6 +30,25 @@ int rstObj(const char *arg, const char *trash, const char* meta)
 	printf("Sucessfully restored %s to %s\n",arg,objOriginalPath);
 	return 0;
 }
+
+//int moveTOtrash(char *candidateName,char*objectName,char*trashPath,char*newObjectPath,char*objectPath)
+//{
+//	strcpy(candidateName,objectName);
+//	size_t uniqueValue = 1;
+//	while(1) {
+//		if (catStrings(newObjectPath, sizeof(newObjectPath), trashPath,candidateName)) return 1;
+//		if (renameat2(0,objectPath,0,newObjectPath,RENAME_NOREPLACE) == 0) break;
+//		if (errno == EEXIST) {
+//			char id[32];
+//			snprintf(id,sizeof(id),".%zu" , uniqueValue++);
+//			if (catStrings(candidateName, sizeof(candidateName),objectName , id )) return 1;
+//			continue;
+//		}
+//		fprintf(stderr,"del: failed to move''%s': %s\n",objectName,strerror(errno));
+//		return 1;
+//	}
+//	return 0;
+//}
 
 int viewDir(const char *cd)
 {

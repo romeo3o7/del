@@ -8,6 +8,7 @@
 #include "src/include/gp.h"
 #include "src/include/str.h"
 #include "src/include/flg.h"
+#include "src/include/structure.h"
 #include "src/include/file.h"
 
 int main(int argc, char *argv[]) {
@@ -16,10 +17,8 @@ int main(int argc, char *argv[]) {
 		return EXIT_FAILURE;
 	}
 
-	char trashPath[PATH_MAX];
-	char metaPath[PATH_MAX];
-	char homePath[PATH_MAX];
-	if (gettrash(trashPath,metaPath,homePath)) return EXIT_FAILURE;
+	SystemPaths syspaths = {0};
+	if (getsyspaths(&syspaths)) return EXIT_FAILURE;
 
 	int status = 0;
 	_Bool disableFlag = 0;
@@ -28,7 +27,7 @@ int main(int argc, char *argv[]) {
 		char *arg = argv[i];
 
 		if (!disableFlag) {
-			int flagReturn = flagHand(trashPath,metaPath,i,argv);
+			int flagReturn = flagHand(&syspaths,i,argv);
 			switch(flagReturn) {
 				case  0: break;
 				case -1: return 2;
@@ -47,7 +46,7 @@ int main(int argc, char *argv[]) {
 			printf("del: %s\n",strerror(errno));
 			setANDcontinue(2)
 		}
-		if (nothome(homePath,objectPath)) {
+		if (nothome(syspaths.homePath,objectPath)) {
 			fprintf(stderr,"del: operation not allowed\n");
 			setANDcontinue(2)
 		}
@@ -70,7 +69,7 @@ int main(int argc, char *argv[]) {
 		strcpy(candidateName,objectName);
 		size_t uniqueValue = 1;
 		while(1) {
-			if (catStrings(newObjectPath, sizeof(newObjectPath), trashPath,candidateName)) return EXIT_FAILURE;
+			if (catStrings(newObjectPath, sizeof(newObjectPath), syspaths.trashPath,candidateName)) return EXIT_FAILURE;
 			if (renameat2(0,objectPath,0,newObjectPath,RENAME_NOREPLACE) == 0) break;
 			if (errno == EEXIST) {
 				char id[32];
@@ -82,7 +81,7 @@ int main(int argc, char *argv[]) {
 			return EXIT_FAILURE;
 		}
 
-		if (createObjMDfile(metaPath,candidateName,objectPath)) {
+		if (createObjMDfile(syspaths.metaPath,candidateName,objectPath)) {
 			setANDcontinue(2)
 		}
 	}

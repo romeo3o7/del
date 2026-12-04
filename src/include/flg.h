@@ -1,1 +1,6 @@
-int flagHand(const char *trashPath, const char* metaPath, int index , char **args);
+#ifndef FLG_H
+#define FLG_H
+#include "structure.h"
+int flagHand(SystemPaths *syspaths, int index , char **args);
+
+#endif

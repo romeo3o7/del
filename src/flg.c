@@ -6,7 +6,7 @@
 
 /* 0 if main take controle. 1 succesful flag, -1 flag fails or not found
  * 2 to disable flags */
-int flagHand(const char *trashPath, const char* metaPath, int index , char **args)
+int flagHand(SystemPaths *syspaths, int index , char **args)
 {
 	const char *arg = args[index];
 	size_t argLen = strlen(arg);
@@ -20,7 +20,7 @@ int flagHand(const char *trashPath, const char* metaPath, int index , char **arg
 			return -1;
 		}
 		while(args[index]) {
-			if (rstObj(args[index++],trashPath,metaPath)) return -1;
+			if (rstObj(syspaths,args[index++])) return -1;
 		}
 		return 1;
 	}
@@ -38,7 +38,7 @@ int flagHand(const char *trashPath, const char* metaPath, int index , char **arg
 	}
 
 	else if (strcmp("-clr",arg) == 0 ) {
-		const char *dirs[] = {trashPath , metaPath};
+		const char *dirs[] = {syspaths->trashPath , syspaths->metaPath};
 		int confstatus = conf("Are You Sure? All Trash Content Will be Removed");
 		if (confstatus != 0) return confstatus;
 
@@ -50,7 +50,7 @@ int flagHand(const char *trashPath, const char* metaPath, int index , char **arg
 	}
 
 	else if (strcmp("-ls",arg) == 0 ) {
-		if (viewDir(trashPath)) return -1;
+		if (viewDir(syspaths->trashPath)) return -1;
 		return 1;
 	}
 
