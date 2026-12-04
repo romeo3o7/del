@@ -1,10 +1,12 @@
+#include <errno.h>
+#include <string.h>
+#include <sys/stat.h>
 #include <ctype.h>
 #include <stdio.h>
-void usage(void);
-int clrdir(const char *cd);
-int conf(const char *prompt);
+#include "include/gp.h"
 
-void usage(void) {
+void usage(void)
+{
 	char msg[] =
 		"del [object] (to delete an object)\n"
 		"del -- (to disable flags)\ndel [flag]\n"
@@ -15,7 +17,18 @@ void usage(void) {
 	printf("%s",msg);
 }
 
-int conf(const char *prompt) {
+int isDir(const char *obj)
+{
+	struct stat sb;
+	if (stat(obj,&sb) == -1) {
+		fprintf(stderr,"object stat: %s\n",strerror(errno));
+		return -1;
+	}
+	return S_ISDIR(sb.st_mode);
+}
+
+int conf(const char *prompt)
+{
 	printf("%s - [y/n]: " , prompt);
 	int in = tolower(getc(stdin));
 	int c;

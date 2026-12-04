@@ -5,14 +5,10 @@
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
-int isDir(const char *obj);
-int conf(const char *prompt);
-int nothome(char *home,char *path);
-int baseName(char *dest, size_t destSize, char *arg);
-int flagHand(char *trashPath, char* metaPath, int index , char **args);
-int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
-int objmd(const char *metaPath , const char *objectTrashName ,const char *objectPath);
-int gettrash(char *trashPath, char *metaPath, char *homepath);
+#include "src/include/gp.h"
+#include "src/include/str.h"
+#include "src/include/flg.h"
+#include "src/include/file.h"
 
 int main(int argc, char *argv[]) {
 	if (argc == 1) {
@@ -86,7 +82,7 @@ int main(int argc, char *argv[]) {
 			return EXIT_FAILURE;
 		}
 
-		if (objmd(metaPath,candidateName,objectPath)) {
+		if (createObjMDfile(metaPath,candidateName,objectPath)) {
 			setANDcontinue(2)
 		}
 	}

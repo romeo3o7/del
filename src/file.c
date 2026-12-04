@@ -5,10 +5,11 @@
 #include <time.h>
 #include <unistd.h>
 #include <stdio.h>
-int catStrings(char *dest, size_t destSize, const char *s1, const char *s2);
-int objmd(const char *meta , const char *objectTrashName ,const char *objectPath);
+#include "include/str.h"
+#include "include/file.h"
 
-int objmd(const char *meta , const char *objectTrashName ,const char *objectPath) {
+int createObjMDfile(const char *meta , const char *objectTrashName ,const char *objectPath)
+{
 	char metadataPath[PATH_MAX];
 	if (catStrings(metadataPath, sizeof(metadataPath),meta,objectTrashName)) return 1;
 
@@ -58,3 +59,29 @@ int objmd(const char *meta , const char *objectTrashName ,const char *objectPath
 	return 0;
 }
 
+int readmdpath(const char *objmdPath,char *dest)
+{
+	int fd = open(objmdPath,O_RDONLY);
+	if (fd < 0) {
+		fprintf(stderr,"del->open: %s\n",strerror(errno));
+		return 1;
+	}
+	size_t header = sizeof("[Trash Info]\nPath=");
+	char buffer[PATH_MAX];
+	lseek(fd,(long)header-1,SEEK_SET);
+	ssize_t biread = read(fd,buffer,sizeof(buffer)-1);
+	if ( biread  == -1 ) {
+		fprintf(stderr,"del->read %s: %s\n",objmdPath,strerror(errno));
+		close(fd);
+		return 1;
+	}
+	buffer[biread] = '\0';
+	size_t o = 0;
+	for(;(buffer[o] != '\n') && (buffer[o] != '\0') ;o++) {
+		dest[o] = buffer[o];
+	}
+	dest[o] = '\0';
+
+	close(fd);
+	return 0;
+}
