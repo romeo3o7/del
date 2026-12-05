@@ -1,4 +1,6 @@
+#include <unistd.h>
 #include <errno.h>
+#include <dirent.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <ctype.h>
@@ -42,3 +44,52 @@ int conf(const char *prompt)
 			return -1;
 	}
 }
+int clrdir(const char *cd)
+{
+	DIR *dir = opendir(cd);
+    if (!dir) {
+		fprintf(stderr , "failed to open dir %s : %s\n" , cd , strerror(errno));
+		return 1;
+	}
+    struct dirent *ent;
+	while ( (ent = readdir(dir)) != NULL) {
+		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
+		char fullPath[PATH_MAX];
+		snprintf(fullPath,sizeof(fullPath),"%s/%s" , cd , ent->d_name);
+		if (ent->d_type == DT_DIR) {
+			clrdir(fullPath);
+			if (rmdir(fullPath) == -1) {
+				fprintf(stderr,"failed to remove dir %s: %s\n" , fullPath, strerror(errno));
+				return 1;
+			}
+
+		} else  {
+			if (unlink(fullPath) == -1) {
+				fprintf(stderr,"failed to remove file %s: %s\n" , fullPath, strerror(errno));
+				return 1;
+			}
+		}
+	}
+
+	closedir(dir);
+	return 0;
+}
+
+int viewDir(const char *cd)
+{
+    DIR *dir;
+    struct dirent *ent;
+
+    dir = opendir(cd);
+    if (!dir) {
+        perror("opendir");
+		return 1;
+    }
+    while ( (ent = readdir(dir)) != NULL) {
+		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
+		printf("%s\n" , ent->d_name);
+	}
+	closedir(dir);
+	return 0;
+}
+

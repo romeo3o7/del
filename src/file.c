@@ -8,10 +8,10 @@
 #include "include/str.h"
 #include "include/file.h"
 
-int createObjMDfile(const char *meta , const char *objectTrashName ,const char *objectPath)
+int createObjMDfile(ObjectAttr *obj , SystemPaths *syspaths)
 {
 	char metadataPath[PATH_MAX];
-	if (catStrings(metadataPath, sizeof(metadataPath),meta,objectTrashName)) return 1;
+	if (catStrings(metadataPath, sizeof(metadataPath),syspaths->metaPath,obj->trashName)) return 1;
 
 	char file[PATH_MAX];
 	if (catStrings(file,sizeof(file) , metadataPath , ".trashinfo")) return 1;
@@ -25,7 +25,7 @@ int createObjMDfile(const char *meta , const char *objectTrashName ,const char *
 	char *x = "[Trash Info]\nPath=";
 
 	char data[PATH_MAX + NAME_MAX + 32];
-	if (catStrings(data,sizeof(data),x,objectPath)) {
+	if (catStrings(data,sizeof(data),x,obj->objectPath)) {
 		close(fd);
 		return 1;
 	}

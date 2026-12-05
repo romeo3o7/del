@@ -9,6 +9,7 @@
 #include "src/include/str.h"
 #include "src/include/flg.h"
 #include "src/include/structure.h"
+#include "src/include/obj.h"
 #include "src/include/file.h"
 
 int main(int argc, char *argv[]) {
@@ -36,55 +37,37 @@ int main(int argc, char *argv[]) {
 				default: return EXIT_FAILURE;
 			}
 		}
-
-		char objectPath      [PATH_MAX];
-		char newObjectPath   [PATH_MAX];
-		char objectName      [NAME_MAX];
-		char candidateName   [NAME_MAX];
-
-		if (realpath(arg,objectPath) == NULL) {
+		ObjectAttr obj = {0};
+		if (realpath(arg,obj.objectPath) == NULL) {
 			printf("del: %s\n",strerror(errno));
 			setANDcontinue(2)
 		}
-		if (nothome(syspaths.homePath,objectPath)) {
+		if (nothome(syspaths.homePath,obj.objectPath)) {
 			fprintf(stderr,"del: operation not allowed\n");
 			setANDcontinue(2)
 		}
-		if (baseName(objectName,sizeof(objectName),arg)) {
+		if (baseName(obj.objectName,sizeof(obj.objectName),arg)) {
 			fprintf(stderr,"del: base name for %s failed\n",arg);
 			setANDcontinue(2)
 		}
-		int typestat = isDir(objectPath);
+		int typestat = isDir(obj.objectPath);
 		if (typestat == -1) {
 			setANDcontinue(2)
 		}
 		else if (typestat == 1) {
 			char promptbuff[512];
-			snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", objectName);
+			snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", obj.objectName);
 			int confstatus = conf(promptbuff);
 			if (confstatus != 0) {
 				setANDcontinue(confstatus == 1 ? 0 : 2)
 			}
 		}
-		strcpy(candidateName,objectName);
-		size_t uniqueValue = 1;
-		while(1) {
-			if (catStrings(newObjectPath, sizeof(newObjectPath), syspaths.trashPath,candidateName)) return EXIT_FAILURE;
-			if (renameat2(0,objectPath,0,newObjectPath,RENAME_NOREPLACE) == 0) break;
-			if (errno == EEXIST) {
-				char id[32];
-				snprintf(id,sizeof(id),".%zu" , uniqueValue++);
-				if (catStrings(candidateName, sizeof(candidateName),objectName , id )) return EXIT_FAILURE;
-				continue;
-			}
-			fprintf(stderr,"del: failed to move''%s': %s\n",objectName,strerror(errno));
-			return EXIT_FAILURE;
+		if (moveTOtrash(&obj,&syspaths)) {
+			setANDcontinue(2)
 		}
-
-		if (createObjMDfile(syspaths.metaPath,candidateName,objectPath)) {
+		if (createObjMDfile(&obj,&syspaths)) {
 			setANDcontinue(2)
 		}
 	}
-
 	return status;
  }

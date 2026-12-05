@@ -4,14 +4,10 @@
 #include <limits.h>
 
 typedef struct {
-	char objmdfile       [NAME_MAX];
-	char objmdPath       [PATH_MAX];
-	char objTrashPath    [PATH_MAX];
-	char objOriginalPath [PATH_MAX];
-    char objectPath      [PATH_MAX];
-    char newObjectPath   [PATH_MAX];
     char objectName      [NAME_MAX];
-    char candidateName   [NAME_MAX];
+    char objectPath      [PATH_MAX];
+	char trashName       [NAME_MAX];
+	char newObjectPath   [PATH_MAX];
 } ObjectAttr;
 
 

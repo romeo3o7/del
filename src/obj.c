@@ -1,6 +1,5 @@
 #define _GNU_SOURCE
 #include <errno.h>
-#include <dirent.h>
 #include <string.h>
 #include <unistd.h>
 #include <stdio.h>
@@ -31,40 +30,22 @@ int rstObj(SystemPaths *syspaths, const char* arg)
 	return 0;
 }
 
-//int moveTOtrash(char *candidateName,char*objectName,char*trashPath,char*newObjectPath,char*objectPath)
-//{
-//	strcpy(candidateName,objectName);
-//	size_t uniqueValue = 1;
-//	while(1) {
-//		if (catStrings(newObjectPath, sizeof(newObjectPath), trashPath,candidateName)) return 1;
-//		if (renameat2(0,objectPath,0,newObjectPath,RENAME_NOREPLACE) == 0) break;
-//		if (errno == EEXIST) {
-//			char id[32];
-//			snprintf(id,sizeof(id),".%zu" , uniqueValue++);
-//			if (catStrings(candidateName, sizeof(candidateName),objectName , id )) return 1;
-//			continue;
-//		}
-//		fprintf(stderr,"del: failed to move''%s': %s\n",objectName,strerror(errno));
-//		return 1;
-//	}
-//	return 0;
-//}
-
-int viewDir(const char *cd)
+int moveTOtrash(ObjectAttr *obj,SystemPaths *syspaths)
 {
-    DIR *dir;
-    struct dirent *ent;
-
-    dir = opendir(cd);
-    if (!dir) {
-        perror("opendir");
+	strcpy(obj->trashName,obj->objectName);
+	size_t uniqueValue = 1;
+	while(1) {
+		if (catStrings(obj->newObjectPath, sizeof(obj->newObjectPath), syspaths->trashPath,obj->trashName)) return 1;
+		if (renameat2(0,obj->objectPath,0,obj->newObjectPath,RENAME_NOREPLACE) == 0) break;
+		if (errno == EEXIST) {
+			char id[32];
+			snprintf(id,sizeof(id),".%zu" , uniqueValue++);
+			if (catStrings(obj->trashName, sizeof(obj->trashName),obj->objectName , id )) return 1;
+			continue;
+		}
+		fprintf(stderr,"del: failed to move''%s': %s\n",obj->objectName,strerror(errno));
 		return 1;
-    }
-    while ( (ent = readdir(dir)) != NULL) {
-		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
-		printf("%s\n" , ent->d_name);
 	}
-	closedir(dir);
 	return 0;
 }
 
@@ -91,33 +72,3 @@ int rmobj(const char *obj)
 	return 0;
 }
 
-int clrdir(const char *cd)
-{
-	DIR *dir = opendir(cd);
-    if (!dir) {
-		fprintf(stderr , "failed to open dir %s : %s\n" , cd , strerror(errno));
-		return 1;
-	}
-    struct dirent *ent;
-	while ( (ent = readdir(dir)) != NULL) {
-		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
-		char fullPath[PATH_MAX];
-		snprintf(fullPath,sizeof(fullPath),"%s/%s" , cd , ent->d_name);
-		if (ent->d_type == DT_DIR) {
-			clrdir(fullPath);
-			if (rmdir(fullPath) == -1) {
-				fprintf(stderr,"failed to remove dir %s: %s\n" , fullPath, strerror(errno));
-				return 1;
-			}
-
-		} else  {
-			if (unlink(fullPath) == -1) {
-				fprintf(stderr,"failed to remove file %s: %s\n" , fullPath, strerror(errno));
-				return 1;
-			}
-		}
-	}
-
-	closedir(dir);
-	return 0;
-}
