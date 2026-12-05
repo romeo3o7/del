@@ -2,7 +2,6 @@
 #include <errno.h>
 #include <dirent.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <ctype.h>
 #include <stdio.h>
 #include "include/gp.h"
@@ -17,16 +16,6 @@ void usage(void)
 		"\t-fr\t\tto permanently remove an object\n"
 		"\t-restore\tto restore an object (the object exact Trash name is needed)\n";
 	printf("%s",msg);
-}
-
-int isDir(const char *obj)
-{
-	struct stat sb;
-	if (lstat(obj,&sb) == -1) {
-		fprintf(stderr,"del: object info retrival failed '%s' -> %s\n",obj,strerror(errno));
-		return -1;
-	}
-	return S_ISDIR(sb.st_mode);
 }
 
 int conf(const char *prompt)

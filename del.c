@@ -49,7 +49,7 @@ int main(int argc, char *argv[]) {
 			fprintf(stderr,"del: base name for '%s failed\n",arg);
 			setANDcontinue(2)
 		}
-		int typestat = isDir(obj.objectPath);
+		int typestat = objtype(obj.objectPath);
 		if (typestat == -1) {
 			setANDcontinue(2)
 		}

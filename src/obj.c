@@ -8,6 +8,29 @@
 #include "include/obj.h"
 #include "include/gp.h"
 
+int objtype(const char *path)
+{
+	struct stat st;
+	if (lstat(path,&st) == -1) {
+		fprintf(stderr,"del: object '%s' stat falied -> %s\n", path, strerror(errno));
+		return -1;
+	}
+	switch (st.st_mode & S_IFMT) {
+         case S_IFDIR:
+			 return 1;
+         case S_IFBLK:
+         case S_IFCHR:
+         case S_IFIFO:
+         case S_IFLNK:
+         case S_IFREG:
+         case S_IFSOCK:
+			 return 0;
+         default:
+			 fprintf(stderr,"del: Entry type unsupported\n");
+			 return -1;
+	 }
+}
+
 int rstObj(SystemPaths *syspaths, const char* arg)
 {
 	char objmdfile       [NAME_MAX];
@@ -75,7 +98,7 @@ int mvTotrash(ObjectAttr *obj)
 
 int rmobj(const char *obj)
 {
-	int objstat = isDir(obj);
+	int objstat = objtype(obj);
 	if ( objstat == -1 ) return 1;
 
 	int confstatus = conf("Are You Sure? It Will be Removed Permanently");
