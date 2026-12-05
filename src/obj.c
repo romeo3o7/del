@@ -4,7 +4,6 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <sys/stat.h>
-#include "include/str.h"
 #include "include/file.h"
 #include "include/obj.h"
 #include "include/gp.h"
@@ -20,11 +19,11 @@ int rstObj(SystemPaths *syspaths, const char* arg)
 	if (catStrings(objmdPath,sizeof(objmdPath),syspaths->metaPath,objmdfile)) return 1;
 	if (readmdpath(objmdPath,objOriginalPath)) return 1;
 	if (renameat2(0,objTrashPath,0,objOriginalPath,RENAME_NOREPLACE)) {
-		fprintf(stderr,"restore->move: %s\n",strerror(errno));
+		fprintf(stderr,"del: restoring failed -> %s\n",strerror(errno));
 		return 1;
 	}
 	if (unlink(objmdPath) < 0) {
-		fprintf(stderr,"restore->unlink: %s\n",strerror(errno));
+		fprintf(stderr,"del: unlinking md file failed -> %s\n",strerror(errno));
 		return 1;
 	}
 	printf("Sucessfully restored %s to %s\n",arg,objOriginalPath);
@@ -44,7 +43,7 @@ static int isValidobj(const char *path)
 	return 1;
 }
 
-int findCandidate(ObjectAttr *obj,SystemPaths *syspaths)
+int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 {
 	strcpy(obj->trashName,obj->objectName);
 	size_t uniqueValue = 1;
@@ -65,10 +64,10 @@ int findCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 	return 0;
 }
 
-int moveTOtrash(ObjectAttr *obj)
+int mvTotrash(ObjectAttr *obj)
 {
-	if (renameat2(0,obj->objectPath,0,obj->newObjectPath,RENAME_NOREPLACE)) {
-		fprintf(stderr,"del: failed to move '%s': %s\n",obj->objectName,strerror(errno));
+	if (rename(obj->objectPath,obj->newObjectPath)) {
+		fprintf(stderr,"del: failed to move '%s'-> %s\n",obj->objectName,strerror(errno));
 		return 1;
 	}
 	return 0;
@@ -85,12 +84,12 @@ int rmobj(const char *obj)
 	if (objstat) {
 		if (clrdir(obj)) return 1;
 		if (rmdir(obj) == -1) {
-			fprintf(stderr,"failed to remove dir %s: %s\n" , obj, strerror(errno));
+			fprintf(stderr,"del: failed to remove dir %s -> %s\n" , obj, strerror(errno));
 			return 1;
 		}
 	} else {
 		if ( unlink(obj) == -1) {
-			fprintf(stderr,"%s: %s\n","restore->unlink\n",strerror(errno));
+			fprintf(stderr,"del: unlinking failed -> %s\n",strerror(errno));
 			return 1;
 		}
 	}

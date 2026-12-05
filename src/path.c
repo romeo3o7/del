@@ -1,0 +1,83 @@
+#include <string.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <stdio.h>
+#include <linux/limits.h>
+#include "include/gp.h"
+#include "include/path.h"
+
+int getsyspaths(SystemPaths *syspaths)
+{
+	char dataPath[PATH_MAX];
+	char *envhome = getenv("HOME");
+	if (!envhome || envhome[0] == '\0' ) {
+		fprintf(stderr,"del: User home directory not defined\n");
+		return 1;
+	}
+	size_t envsize = strlen(envhome);
+	if (envsize >= PATH_MAX ) {
+		fprintf(stderr,"del: Home path too large, rejecting\n");
+		return 1;
+	}
+	memcpy(syspaths->homePath,envhome,envsize);
+	if (syspaths->homePath[envsize-1] != '/') {
+		syspaths->homePath[envsize] = '/';
+		syspaths->homePath[envsize + 1] = '\0';
+	} else {
+		syspaths->homePath[envsize] = '\0';
+	}
+	char *xdgData = getenv("XDG_DATA_HOME");
+	if(!xdgData || xdgData[0] == '\0') {
+		if (catStrings(dataPath,sizeof(dataPath),syspaths->homePath,".local/share")) return 1;
+	} else {
+		size_t xdgSize = strlen(xdgData);
+		if (xdgSize >= sizeof(dataPath)) {
+			fprintf(stderr,"del: XDG_DATA Path is too Large\n");
+			return 1;
+		}
+		strcpy(dataPath,xdgData);
+	}
+
+	if (catStrings(syspaths->trashPath,PATH_MAX,dataPath,"/Trash/files/")) return 1;
+
+	if (access(syspaths->trashPath , F_OK) < 0 ) {
+		fprintf(stderr,"del: Trash directory not found\n");
+		return 1;
+	}
+
+	if (catStrings(syspaths->metaPath,PATH_MAX,dataPath,"/Trash/info/")) return 1;
+
+	if (access(syspaths->metaPath , F_OK) < 0 ) {
+		fprintf(stderr,"del: Meta directory not found\n");
+		return 1;
+	}
+	return 0;
+}
+
+int baseName(char *dest, size_t destSize, char *arg)
+{
+    size_t len = strlen(arg);
+    if (len == 0) return 1;
+    size_t right = len - 1;
+	// start from the end, if '/' trim
+    while (right > 0 && arg[right] == '/') right--;
+	if (arg[right] == '/' && right == 0) return 1;
+
+    size_t left = right;
+	// start where right stopped, trim out '/' prefix
+    while (left > 0 && arg[left - 1] != '/') left--;
+	// how much to copy
+    size_t delta = right - left + 1;
+	if (delta >= destSize) return 1;
+    memcpy(dest, arg + left, delta);
+    dest[delta] = '\0';
+    return 0;
+}
+
+int nothome(const char *home, const char *path)
+{
+	size_t homelen = strlen(home);
+	if (strncmp(home,path,homelen) != 0) return 1;
+	return 0;
+}
+

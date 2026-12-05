@@ -5,7 +5,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <stdio.h>
-#include "include/str.h"
+#include "include/gp.h"
 #include "include/file.h"
 
 int createObjMDfile(ObjectAttr *obj , SystemPaths *syspaths)
@@ -18,7 +18,7 @@ int createObjMDfile(ObjectAttr *obj , SystemPaths *syspaths)
 
 	int fd = open(file, O_WRONLY | O_CREAT,0600);
 	if (fd < 0) {
-		fprintf(stderr,"file descriptor: %s\n", strerror(errno));
+		fprintf(stderr,"del: opening md file '%s' failed -> %s\n",obj->trashName, strerror(errno));
 		return 1;
 	}
 
@@ -39,6 +39,7 @@ int createObjMDfile(ObjectAttr *obj , SystemPaths *syspaths)
     struct tm *tm = localtime(&now);
 
     if (!tm || strftime(deletionTime, sizeof(deletionTime),"%Y-%m-%dT%H:%M:%S\n", tm) == 0) {
+		fprintf(stderr,"del: date -> %s\n",strerror(errno));
         close(fd);
         return 1;
     }
@@ -51,7 +52,7 @@ int createObjMDfile(ObjectAttr *obj , SystemPaths *syspaths)
 	}
 
 	if (write(fd, data , strlen(data)) < 0 ) {
-		fprintf(stderr,"Writing to file: %s\n", strerror(errno));
+		fprintf(stderr,"del: write to md file '%s' failed -> %s\n", obj->trashName,strerror(errno));
 		close(fd);
 		return 1;
 	}
@@ -63,7 +64,7 @@ int readmdpath(const char *objmdPath,char *dest)
 {
 	int fd = open(objmdPath,O_RDONLY);
 	if (fd < 0) {
-		fprintf(stderr,"del->open: %s\n",strerror(errno));
+		fprintf(stderr,"del: opening md file failed -> %s\n",strerror(errno));
 		return 1;
 	}
 	size_t header = sizeof("[Trash Info]\nPath=");

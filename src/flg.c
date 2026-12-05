@@ -16,7 +16,7 @@ int flagHand(SystemPaths *syspaths, int index , char **args)
 	index++;
 	if (strcmp("-restore",arg) == 0 ) {
 		if (args[index] == NULL) {
-			fprintf(stderr,"specify object to restore\n");
+			fprintf(stderr,"del: specify an object to restore\n");
 			return -1;
 		}
 		while(args[index]) {
@@ -27,7 +27,7 @@ int flagHand(SystemPaths *syspaths, int index , char **args)
 
 	else if (strcmp("-fr",arg) == 0) {
 		if (args[index] == NULL) {
-			fprintf(stderr,"specify an object to remove\n");
+			fprintf(stderr,"del: specify an object to remove\n");
 			return -1;
 		}
 
@@ -54,12 +54,11 @@ int flagHand(SystemPaths *syspaths, int index , char **args)
 		return 1;
 	}
 
-	else if (strcmp("-help",arg) == 0 || strcmp("-h",arg) == 0) {
+	else if (strcmp("-help",arg) || strcmp("--help",arg) == 0 || strcmp("-h",arg) == 0) {
 		usage();
 		return 1;
 	}
 
-	fprintf(stderr,"flag not found\ntry 'del -h' for more information\n");
+	fprintf(stderr,"del: flag not found\ntry 'del -h' for more information\n");
 	return -1;
-
 }

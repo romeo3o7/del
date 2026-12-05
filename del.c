@@ -1,4 +1,3 @@
-#define _GNU_SOURCE
 #define setANDcontinue(val) { status = (val); continue; }
 #include <linux/limits.h>
 #include <stdlib.h>
@@ -6,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "src/include/gp.h"
-#include "src/include/str.h"
+#include "src/include/path.h"
 #include "src/include/flg.h"
 #include "src/include/structure.h"
 #include "src/include/obj.h"
@@ -47,7 +46,7 @@ int main(int argc, char *argv[]) {
 			setANDcontinue(2)
 		}
 		if (baseName(obj.objectName,sizeof(obj.objectName),arg)) {
-			fprintf(stderr,"del: base name for %s failed\n",arg);
+			fprintf(stderr,"del: base name for '%s failed\n",arg);
 			setANDcontinue(2)
 		}
 		int typestat = isDir(obj.objectPath);
@@ -62,10 +61,10 @@ int main(int argc, char *argv[]) {
 				setANDcontinue(confstatus == 1 ? 0 : 2)
 			}
 		}
-		if (findCandidate(&obj,&syspaths)) {
+		if (findTrashCandidate(&obj,&syspaths)) {
 			setANDcontinue(2)
 		}
-		if (moveTOtrash(&obj)) {
+		if (mvTotrash(&obj)) {
 			setANDcontinue(2)
 		}
 		if (createObjMDfile(&obj,&syspaths)) {
