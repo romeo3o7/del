@@ -68,7 +68,7 @@ int baseName(char *dest, size_t destSize, char *arg)
     while (left > 0 && arg[left - 1] != '/') left--;
 	// how much to copy
     size_t delta = right - left + 1;
-	if (delta >= destSize) return 1;
+	if (delta >= destSize - sizeof(".trashinfo")) return 1;
     memcpy(dest, arg + left, delta);
     dest[delta] = '\0';
     return 0;
