@@ -62,7 +62,10 @@ int main(int argc, char *argv[]) {
 				setANDcontinue(confstatus == 1 ? 0 : 2)
 			}
 		}
-		if (moveTOtrash(&obj,&syspaths)) {
+		if (findCandidate(&obj,&syspaths)) {
+			setANDcontinue(2)
+		}
+		if (moveTOtrash(&obj)) {
 			setANDcontinue(2)
 		}
 		if (createObjMDfile(&obj,&syspaths)) {

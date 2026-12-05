@@ -3,6 +3,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <stdio.h>
+#include <sys/stat.h>
 #include "include/str.h"
 #include "include/file.h"
 #include "include/obj.h"
@@ -30,20 +31,44 @@ int rstObj(SystemPaths *syspaths, const char* arg)
 	return 0;
 }
 
-int moveTOtrash(ObjectAttr *obj,SystemPaths *syspaths)
+static int isValidobj(const char *path)
+{
+	struct stat buff;
+	if (lstat(path,&buff) == -1) {
+		if (errno == ENOENT || errno == ENOTDIR) {
+			return 0;
+		} else {
+			return -1;
+		}
+	}
+	return 1;
+}
+
+int findCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 {
 	strcpy(obj->trashName,obj->objectName);
 	size_t uniqueValue = 1;
 	while(1) {
 		if (catStrings(obj->newObjectPath, sizeof(obj->newObjectPath), syspaths->trashPath,obj->trashName)) return 1;
-		if (renameat2(0,obj->objectPath,0,obj->newObjectPath,RENAME_NOREPLACE) == 0) break;
-		if (errno == EEXIST) {
+		int trashstat = isValidobj(obj->newObjectPath);
+		if (trashstat == 0) break;
+		if (trashstat == 1) {
 			char id[32];
 			snprintf(id,sizeof(id),".%zu" , uniqueValue++);
 			if (catStrings(obj->trashName, sizeof(obj->trashName),obj->objectName , id )) return 1;
-			continue;
 		}
-		fprintf(stderr,"del: failed to move''%s': %s\n",obj->objectName,strerror(errno));
+		else if (trashstat == -1) {
+			fprintf(stderr,"del: %s\n",strerror(errno));
+			return 1;
+		}
+	}
+	return 0;
+}
+
+int moveTOtrash(ObjectAttr *obj)
+{
+	if (renameat2(0,obj->objectPath,0,obj->newObjectPath,RENAME_NOREPLACE)) {
+		fprintf(stderr,"del: failed to move '%s': %s\n",obj->objectName,strerror(errno));
 		return 1;
 	}
 	return 0;
