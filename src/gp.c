@@ -5,6 +5,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include "include/gp.h"
+#include "include/obj.h"
 
 void usage(void)
 {
@@ -46,8 +47,15 @@ int clrdir(const char *path)
 		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
 		char fullPath[PATH_MAX];
 		snprintf(fullPath,sizeof(fullPath),"%s/%s" , path , ent->d_name);
-		if (ent->d_type == DT_DIR) {
-			clrdir(fullPath);
+		int typestatus = objtype(fullPath);
+		if (typestatus == -1) {
+			closedir(dir);
+			return 1;
+		}
+		if (typestatus == 1) {
+			if (clrdir(fullPath) != 0) {
+				continue;
+			}
 			if (rmdir(fullPath) == -1) {
 				fprintf(stderr,"del: remove dir failed %s -> %s\n" , fullPath, strerror(errno));
 				closedir(dir);
