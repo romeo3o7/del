@@ -57,9 +57,8 @@ int main(int argc, char *argv[]) {
 			char promptbuff[512];
 			snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", obj.objectName);
 			int confstatus = conf(promptbuff);
-			if (confstatus != 0) {
-				setANDcontinue(confstatus == 1 ? 0 : 2)
-			}
+			if (confstatus == -1) setANDcontinue(2)
+			else if (confstatus ==  1) continue;
 		}
 		if (findTrashCandidate(&obj,&syspaths)) {
 			setANDcontinue(2)
