@@ -21,53 +21,50 @@ int main(int argc, char *argv[]) {
 	if (getsyspaths(&syspaths)) return EXIT_FAILURE;
 
 	int status = 0;
-	_Bool disableFlag = 0;
+	int disableFlag = 0;
 
 	for (int i = 1; i < argc; i++) {
 		char *arg = argv[i];
-
-		if (!disableFlag) {
+		if (disableFlag == 0 && arg[0] == '-') {
 			int flagReturn = flagHand(&syspaths,i,argv);
 			switch(flagReturn) {
-				case  0: break;
-				case -1: return 2;
-				case  1: return 0;
-				case  2: disableFlag = 1; continue;
-				default: return EXIT_FAILURE;
+				case  0: return 0;
+				case  1: disableFlag = 1; continue;
+				case  2: default: return EXIT_FAILURE;
 			}
 		}
 		ObjectAttr obj = {0};
 		if (realpath(arg,obj.objectPath) == NULL) {
-			printf("del: %s\n",strerror(errno));
-			setANDcontinue(2)
+			printf("del: Failed to locate '%s' -> %s\n",arg,strerror(errno));
+			setANDcontinue(1)
 		}
 		if (nothome(syspaths.homePath,obj.objectPath)) {
-			fprintf(stderr,"del: operation not allowed\n");
-			setANDcontinue(2)
+			fprintf(stderr,"del: Operation not allowed -> Interaction outside HOME is not allowed\n");
+			setANDcontinue(1)
 		}
 		if (baseName(obj.objectName,sizeof(obj.objectName),arg)) {
 			fprintf(stderr,"del: base name for '%s failed\n",arg);
-			setANDcontinue(2)
+			setANDcontinue(1)
 		}
 		int typestat = objtype(obj.objectPath);
 		if (typestat == -1) {
-			setANDcontinue(2)
+			setANDcontinue(1)
 		}
 		else if (typestat == 1) {
 			char promptbuff[512];
 			snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", obj.objectName);
 			int confstatus = conf(promptbuff);
-			if (confstatus == -1) setANDcontinue(2)
+			if (confstatus == -1) setANDcontinue(1)
 			else if (confstatus ==  1) continue;
 		}
 		if (findTrashCandidate(&obj,&syspaths)) {
-			setANDcontinue(2)
+			setANDcontinue(1)
 		}
 		if (mvTotrash(&obj)) {
-			setANDcontinue(2)
+			setANDcontinue(1)
 		}
 		if (createObjMDfile(&obj,&syspaths)) {
-			setANDcontinue(2)
+			setANDcontinue(1)
 		}
 	}
 	return status;
