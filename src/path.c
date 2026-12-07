@@ -6,13 +6,22 @@
 #include "include/gp.h"
 #include "include/path.h"
 
-static void traildash(char *s, size_t strlen)
+static int traildash(char *s, size_t strlen, size_t buffsize)
 {
-	if (s[strlen-1] != '/') {
-		s[strlen] = '/';
-		strlen++;
+	if (strlen == 0 || strlen >= buffsize) return 1;
+	size_t delta = buffsize - strlen;
+
+	if (s[strlen-1] == '/') {
+		s[strlen] = '\0';
+		return 0;
 	}
-	s[strlen] = '\0';
+
+	if (delta > 1) {
+		s[strlen] = '/';
+		s[strlen+1] = '\0';
+		return 0;
+	}
+	return 1;
 }
 
 int getsyspaths(SystemPaths *syspaths)
@@ -28,7 +37,10 @@ int getsyspaths(SystemPaths *syspaths)
 		return 1;
 	}
 	memcpy(syspaths->homePath,envhome,envsize);
-	traildash(syspaths->homePath,envsize);
+	if (traildash(syspaths->homePath,envsize,PATH_MAX)) {
+		fprintf(stderr,"del: trailing dash failed");
+		return 1;
+	}
 	char *xdgData = getenv("XDG_DATA_HOME");
 	char dataPath[PATH_MAX];
 	if(!xdgData || xdgData[0] == '\0') {
@@ -41,7 +53,10 @@ int getsyspaths(SystemPaths *syspaths)
 			return 1;
 		}
 		memcpy(dataPath,xdgData,xdgSize);
-		traildash(dataPath,xdgSize);
+		if (traildash(dataPath,xdgSize,PATH_MAX)) {
+			fprintf(stderr,"del: trailing dash failed");
+			return 1;
+		}
 	}
 
 	if (catStrings(syspaths->trashPath,PATH_MAX,dataPath,"/Trash/files/")) return 1;
