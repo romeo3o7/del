@@ -132,7 +132,11 @@ int clrdir(const char *path)
 	while ( (ent = readdir(dir)) != NULL) {
 		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
 		char fullPath[PATH_MAX];
-		snprintf(fullPath,sizeof(fullPath),"%s/%s" , path , ent->d_name);
+		int pathstat = snprintf(fullPath,sizeof(fullPath),"%s/%s" , path , ent->d_name);
+		if (pathstat <0 || (size_t)pathstat >= sizeof(fullPath)) {
+			closedir(dir);
+			return 1;
+		}
 		int typestatus = objtype(fullPath);
 		if (typestatus == -1) {
 			closedir(dir);

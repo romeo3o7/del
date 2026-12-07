@@ -52,11 +52,6 @@ int flagHand(SystemPaths *syspaths, int index , char **args)
 		return 0;
 	}
 
-	else if (strcmp("-help",arg) || strcmp("--help",arg) == 0 || strcmp("-h",arg) == 0) {
-		usage();
-		return 0;
-	}
-
 	fprintf(stderr,"del: flag not found\ntry 'del -h' for more information\n");
 	return 2;
 }
