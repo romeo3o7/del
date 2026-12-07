@@ -1,11 +1,7 @@
-#include <unistd.h>
-#include <errno.h>
-#include <dirent.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdio.h>
 #include "include/gp.h"
-#include "include/obj.h"
 
 void usage(void)
 {
@@ -33,64 +29,6 @@ int conf(const char *prompt)
 		default:
 			return -1;
 	}
-}
-
-int clrdir(const char *path)
-{
-	DIR *dir = opendir(path);
-    if (!dir) {
-		fprintf(stderr,"del: failed to open dir %s -> %s\n" , path , strerror(errno));
-		return 1;
-	}
-    struct dirent *ent;
-	while ( (ent = readdir(dir)) != NULL) {
-		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
-		char fullPath[PATH_MAX];
-		snprintf(fullPath,sizeof(fullPath),"%s/%s" , path , ent->d_name);
-		int typestatus = objtype(fullPath);
-		if (typestatus == -1) {
-			closedir(dir);
-			return 1;
-		}
-		if (typestatus == 1) {
-			if (clrdir(fullPath) != 0) {
-				continue;
-			}
-			if (rmdir(fullPath) == -1) {
-				fprintf(stderr,"del: remove dir failed %s -> %s\n" , fullPath, strerror(errno));
-				closedir(dir);
-				return 1;
-			}
-
-		} else  {
-			if (unlink(fullPath) == -1) {
-				fprintf(stderr,"del: remove file failed %s -> %s\n" , fullPath, strerror(errno));
-				closedir(dir);
-				return 1;
-			}
-		}
-	}
-
-	closedir(dir);
-	return 0;
-}
-
-int viewDir(const char *path)
-{
-    DIR *dir;
-    struct dirent *ent;
-
-    dir = opendir(path);
-    if (!dir) {
-		fprintf(stderr,"del: opening %s: %s\n",path,strerror(errno));
-		return 1;
-    }
-    while ( (ent = readdir(dir)) != NULL) {
-		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
-		printf("%s\n" , ent->d_name);
-	}
-	closedir(dir);
-	return 0;
 }
 
 int catStrings(char *dest, size_t destSize, const char *s1, const char *s2)

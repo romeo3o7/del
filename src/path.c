@@ -6,9 +6,17 @@
 #include "include/gp.h"
 #include "include/path.h"
 
+static void traildash(char *s, size_t strlen)
+{
+	if (s[strlen-1] != '/') {
+		s[strlen] = '/';
+		strlen++;
+	}
+	s[strlen] = '\0';
+}
+
 int getsyspaths(SystemPaths *syspaths)
 {
-	char dataPath[PATH_MAX];
 	char *envhome = getenv("HOME");
 	if (!envhome || envhome[0] == '\0' ) {
 		fprintf(stderr,"del: User home directory not defined\n");
@@ -20,22 +28,20 @@ int getsyspaths(SystemPaths *syspaths)
 		return 1;
 	}
 	memcpy(syspaths->homePath,envhome,envsize);
-	if (syspaths->homePath[envsize-1] != '/') {
-		syspaths->homePath[envsize] = '/';
-		syspaths->homePath[envsize + 1] = '\0';
-	} else {
-		syspaths->homePath[envsize] = '\0';
-	}
+	traildash(syspaths->homePath,envsize);
 	char *xdgData = getenv("XDG_DATA_HOME");
+	char dataPath[PATH_MAX];
 	if(!xdgData || xdgData[0] == '\0') {
 		if (catStrings(dataPath,sizeof(dataPath),syspaths->homePath,".local/share")) return 1;
+		printf("data = %s\n",dataPath);
 	} else {
 		size_t xdgSize = strlen(xdgData);
 		if (xdgSize >= sizeof(dataPath)) {
 			fprintf(stderr,"del: XDG_DATA Path is too Large\n");
 			return 1;
 		}
-		strcpy(dataPath,xdgData);
+		memcpy(dataPath,xdgData,xdgSize);
+		traildash(dataPath,xdgSize);
 	}
 
 	if (catStrings(syspaths->trashPath,PATH_MAX,dataPath,"/Trash/files/")) return 1;

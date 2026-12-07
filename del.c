@@ -17,6 +17,14 @@ int main(int argc, char *argv[]) {
 		return EXIT_FAILURE;
 	}
 
+	if (strcmp("-help", argv[1]) == 0  ||
+		strcmp("--help",argv[1]) == 0  ||
+		strcmp("-h",    argv[1]) == 0)
+	{
+		usage();
+		return 0;
+	}
+
 	SystemPaths syspaths = {0};
 	if (getsyspaths(&syspaths)) return EXIT_FAILURE;
 
