@@ -122,6 +122,7 @@ int rmobj(const char *obj)
 
 int clrdir(const char *path)
 {
+	int status = 0;
 	DIR *dir = opendir(path);
     if (!dir) {
 		fprintf(stderr,"del: failed to open dir %s -> %s\n" , path , strerror(errno));
@@ -139,6 +140,7 @@ int clrdir(const char *path)
 		}
 		if (typestatus == 1) {
 			if (clrdir(fullPath) != 0) {
+				status = 1;
 				continue;
 			}
 			if (rmdir(fullPath) == -1) {
@@ -157,7 +159,7 @@ int clrdir(const char *path)
 	}
 
 	closedir(dir);
-	return 0;
+	return status;
 }
 
 int viewDir(const char *path)
