@@ -45,7 +45,6 @@ int getsyspaths(SystemPaths *syspaths)
 	char dataPath[PATH_MAX];
 	if(!xdgData || xdgData[0] == '\0') {
 		if (catStrings(dataPath,sizeof(dataPath),syspaths->homePath,".local/share")) return 1;
-		printf("data = %s\n",dataPath);
 	} else {
 		size_t xdgSize = strlen(xdgData);
 		if (xdgSize >= sizeof(dataPath)) {

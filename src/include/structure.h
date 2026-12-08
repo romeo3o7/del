@@ -8,6 +8,7 @@ typedef struct {
     char objectPath      [PATH_MAX];
 	char trashName       [NAME_MAX];
 	char newObjectPath   [PATH_MAX];
+	char mdfilepath      [PATH_MAX];
 } ObjectAttr;
 
 

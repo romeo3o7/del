@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <string.h>
 #include "src/include/gp.h"
 #include "src/include/path.h"
@@ -68,10 +69,13 @@ int main(int argc, char *argv[]) {
 		if (findTrashCandidate(&obj,&syspaths)) {
 			setANDcontinue(1)
 		}
-		if (mvTotrash(&obj)) {
+		if (createObjMDfile(&obj,&syspaths)) {
 			setANDcontinue(1)
 		}
-		if (createObjMDfile(&obj,&syspaths)) {
+		if (mvTotrash(&obj)) {
+			if (unlink(obj.mdfilepath)) {
+				fprintf(stderr,"del: failed to remove orphaned '%s' -> %s",obj.mdfilepath, strerror(errno));
+			}
 			setANDcontinue(1)
 		}
 	}

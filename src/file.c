@@ -13,10 +13,9 @@ int createObjMDfile(ObjectAttr *obj , SystemPaths *syspaths)
 	char metadataPath[PATH_MAX];
 	if (catStrings(metadataPath, sizeof(metadataPath),syspaths->metaPath,obj->trashName)) return 1;
 
-	char file[PATH_MAX];
-	if (catStrings(file,sizeof(file) , metadataPath , ".trashinfo")) return 1;
+	if (catStrings(obj->mdfilepath,sizeof(obj->mdfilepath), metadataPath , ".trashinfo")) return 1;
 
-	int fd = open(file, O_WRONLY | O_CREAT,0600);
+	int fd = open(obj->mdfilepath, O_WRONLY | O_CREAT,0600);
 	if (fd < 0) {
 		fprintf(stderr,"del: opening md file '%s' failed -> %s\n",obj->trashName, strerror(errno));
 		return 1;
