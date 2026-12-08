@@ -43,16 +43,7 @@ int main(int argc, char *argv[]) {
 			}
 		}
 		ObjectAttr obj = {0};
-		if (realpath(arg,obj.objectPath) == NULL) {
-			printf("del: Failed to locate '%s' -> %s\n",arg,strerror(errno));
-			setANDcontinue(1)
-		}
-		if (nothome(syspaths.homePath,obj.objectPath)) {
-			fprintf(stderr,"del: Operation not allowed -> Interaction outside HOME is not allowed\n");
-			setANDcontinue(1)
-		}
-		if (baseName(obj.objectName,sizeof(obj.objectName),arg)) {
-			fprintf(stderr,"del: base name for '%s failed\n",arg);
+		if (processPath(arg,&syspaths,&obj)) {
 			setANDcontinue(1)
 		}
 		int typestat = objtype(obj.objectPath);

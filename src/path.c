@@ -1,10 +1,28 @@
 #include <string.h>
 #include <stdlib.h>
+#include <errno.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <linux/limits.h>
 #include "include/gp.h"
 #include "include/path.h"
+
+int processPath(char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
+{
+	if (realpath(suppliedPath,obj->objectPath) == NULL) {
+		printf("del: Failed to locate '%s' -> %s\n",suppliedPath,strerror(errno));
+		return 1;
+	}
+	if (nothome(syspaths->homePath,obj->objectPath)) {
+		fprintf(stderr,"del: Operation not allowed -> Interaction outside HOME is not allowed\n");
+		return 1;
+	}
+	if (baseName(obj->objectName,sizeof(obj->objectName),suppliedPath)) {
+		fprintf(stderr,"del: base name for '%s failed\n",suppliedPath);
+		return 1;
+	}
+	return 0;
+}
 
 static int traildash(char *s, size_t strlen, size_t buffsize)
 {
