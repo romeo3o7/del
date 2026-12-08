@@ -37,7 +37,7 @@ int getsyspaths(SystemPaths *syspaths)
 		return 1;
 	}
 	memcpy(syspaths->homePath,envhome,envsize);
-	if (traildash(syspaths->homePath,envsize,PATH_MAX)) {
+	if (traildash(syspaths->homePath,envsize,sizeof(syspaths->homePath))) {
 		fprintf(stderr,"del: trailing dash failed");
 		return 1;
 	}
@@ -53,20 +53,20 @@ int getsyspaths(SystemPaths *syspaths)
 			return 1;
 		}
 		memcpy(dataPath,xdgData,xdgSize);
-		if (traildash(dataPath,xdgSize,PATH_MAX)) {
+		if (traildash(dataPath,xdgSize,sizeof(dataPath))) {
 			fprintf(stderr,"del: trailing dash failed");
 			return 1;
 		}
 	}
 
-	if (catStrings(syspaths->trashPath,PATH_MAX,dataPath,"/Trash/files/")) return 1;
+	if (catStrings(syspaths->trashPath,sizeof(syspaths->trashPath),dataPath,"/Trash/files/")) return 1;
 
 	if (access(syspaths->trashPath , F_OK) < 0 ) {
 		fprintf(stderr,"del: Trash directory not found\n");
 		return 1;
 	}
 
-	if (catStrings(syspaths->metaPath,PATH_MAX,dataPath,"/Trash/info/")) return 1;
+	if (catStrings(syspaths->metaPath,sizeof(syspaths->metaPath),dataPath,"/Trash/info/")) return 1;
 
 	if (access(syspaths->metaPath , F_OK) < 0 ) {
 		fprintf(stderr,"del: Meta directory not found\n");
