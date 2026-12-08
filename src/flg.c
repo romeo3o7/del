@@ -31,12 +31,13 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		}
 
 		while(args[index] != NULL) {
-			if (processPath(args[index],syspaths,obj)) return 2;
+			const char *curr = args[index++];
+			if (processPath(curr,syspaths,obj)) return 2;
 			char promptbuff [512];
-			snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' Will be Removed Permanently",args[index]);
+			snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' Will be Removed Permanently",curr);
 			int confstatus = conf(promptbuff);
-			if (confstatus != 0) return confstatus;
-			if (rmobj(args[index++])) return 2;
+			if (confstatus != 0) continue;
+			if (rmobj(obj->objectPath)) return 2;
 		}
 		return 0;
 	}
@@ -44,8 +45,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 	else if (strcmp("-clr",arg) == 0 ) {
 		const char *dirs[] = {syspaths->trashPath , syspaths->metaPath};
 		int confstatus = conf("Are You Sure? All Trash Content Will be Removed");
-		if (confstatus != 0) return confstatus;
-
+		if (confstatus != 0) return (confstatus == 1) ? 1 : 2;
 		for (int i = 0; i < 2; i++ ) {
 			const char *cd = dirs[i];
 			if(clrdir(cd)) return 2;
