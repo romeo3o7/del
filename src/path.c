@@ -7,7 +7,7 @@
 #include "include/gp.h"
 #include "include/path.h"
 
-int processPath(char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
+int processPath(const char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
 {
 	if (realpath(suppliedPath,obj->objectPath) == NULL) {
 		printf("del: Failed to locate '%s' -> %s\n",suppliedPath,strerror(errno));
@@ -92,7 +92,7 @@ int getsyspaths(SystemPaths *syspaths)
 	return 0;
 }
 
-int baseName(char *dest, size_t destSize, char *arg)
+int baseName(char *dest, size_t destSize, const char *arg)
 {
     size_t len = strlen(arg);
     if (len == 0) return 1;

@@ -34,15 +34,15 @@ int main(int argc, char *argv[]) {
 
 	for (int i = 1; i < argc; i++) {
 		char *arg = argv[i];
+		ObjectAttr obj = {0};
 		if (disableFlag == 0 && arg[0] == '-') {
-			int flagReturn = flagHand(&syspaths,i,argv);
+			int flagReturn = flagHand(&syspaths,&obj,i,argv);
 			switch(flagReturn) {
 				case  0: return 0;
 				case  1: disableFlag = 1; continue;
 				case  2: default: return EXIT_FAILURE;
 			}
 		}
-		ObjectAttr obj = {0};
 		if (processPath(arg,&syspaths,&obj)) {
 			setANDcontinue(1)
 		}

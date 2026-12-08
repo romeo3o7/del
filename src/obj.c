@@ -101,10 +101,6 @@ int rmobj(const char *obj)
 {
 	int objstat = objtype(obj);
 	if ( objstat == -1 ) return 1;
-
-	int confstatus = conf("Are You Sure? It Will be Removed Permanently");
-	if (confstatus != 0) return confstatus;
-
 	if (objstat) {
 		if (clrdir(obj)) return 1;
 		if (rmdir(obj) == -1) {

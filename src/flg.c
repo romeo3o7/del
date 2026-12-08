@@ -3,9 +3,10 @@
 #include "include/flg.h"
 #include "include/gp.h"
 #include "include/obj.h"
+#include "include/path.h"
 
 // 0 succesful flag, 1 to disable flags, 2 flag failed or not found
-int flagHand(SystemPaths *syspaths, int index , char **args)
+int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 {
 	const char *arg = args[index];
 	size_t argLen = strlen(arg);
@@ -30,6 +31,11 @@ int flagHand(SystemPaths *syspaths, int index , char **args)
 		}
 
 		while(args[index] != NULL) {
+			if (processPath(args[index],syspaths,obj)) return 2;
+			char promptbuff [512];
+			snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' Will be Removed Permanently",args[index]);
+			int confstatus = conf(promptbuff);
+			if (confstatus != 0) return confstatus;
 			if (rmobj(args[index++])) return 2;
 		}
 		return 0;
