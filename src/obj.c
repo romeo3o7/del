@@ -27,7 +27,7 @@ int objtype(const char *path)
          case S_IFSOCK:
 			 return 0;
          default:
-			 fprintf(stderr,"del: Entry type unsupported\n");
+			 fprintf(stderr,"del: type unsupported\n");
 			 return -1;
 	 }
 }
@@ -58,11 +58,8 @@ static int isValidobj(const char *path)
 {
 	struct stat buff;
 	if (lstat(path,&buff) == -1) {
-		if (errno == ENOENT || errno == ENOTDIR) {
-			return 0;
-		} else {
-			return -1;
-		}
+		if (errno == ENOENT || errno == ENOTDIR) return 0;
+		return -1;
 	}
 	return 1;
 }
@@ -129,7 +126,7 @@ int clrdir(const char *path)
 		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
 		char fullPath[PATH_MAX];
 		int pathstat = snprintf(fullPath,sizeof(fullPath),"%s/%s" , path , ent->d_name);
-		if (pathstat <0 || (size_t)pathstat >= sizeof(fullPath)) {
+		if (pathstat < 0 || (size_t)pathstat >= sizeof(fullPath)) {
 			closedir(dir);
 			return 1;
 		}

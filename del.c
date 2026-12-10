@@ -52,9 +52,14 @@ int main(int argc, char *argv[]) {
 		}
 		else if (typestat == 1) {
 			char promptbuff[512];
-			snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", obj.objectName);
+			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", obj.objectName);
+			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) {
+				setANDcontinue(1)
+			}
 			int confstatus = conf(promptbuff);
-			if (confstatus == -1) setANDcontinue(1)
+			if (confstatus == -1) {
+				setANDcontinue(1)
+			}
 			else if (confstatus ==  1) continue;
 		}
 		if (findTrashCandidate(&obj,&syspaths)) {

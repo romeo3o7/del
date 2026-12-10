@@ -34,7 +34,8 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 			const char *curr = args[index++];
 			if (processPath(curr,syspaths,obj)) return 2;
 			char promptbuff [512];
-			snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' Will be Removed Permanently",curr);
+			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' Will be Removed Permanently",curr);
+			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) return 2;
 			int confstatus = conf(promptbuff);
 			if (confstatus != 0) continue;
 			if (rmobj(obj->objectPath)) return 2;

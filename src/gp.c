@@ -1,4 +1,5 @@
 #include <string.h>
+#include <unistd.h>
 #include <ctype.h>
 #include <stdio.h>
 #include "include/gp.h"
@@ -7,12 +8,13 @@ void usage(void)
 {
 	char msg[] =
 		"del [object] (to delete an object)\n"
-		"del -- (to disable flags)\ndel [flag]\n"
+		"del -- (to disable flags)\n"
+		"\tdel [flag]\n"
 		"\t-ls\t\tto View Trash content\n"
 		"\t-clr\t\tto Clear Trash content\n"
 		"\t-fr\t\tto permanently remove an object\n"
 		"\t-restore\tto restore an object (the object exact Trash name is needed)\n";
-	printf("%s",msg);
+	write(1,msg,sizeof(msg));
 }
 
 int conf(const char *prompt)

@@ -1,7 +1,7 @@
 #ifndef STRUCTURE_H
 #define STRUCTURE_H
 
-#include <limits.h>
+#include <linux/limits.h>
 
 typedef struct {
     char objectName      [NAME_MAX];
