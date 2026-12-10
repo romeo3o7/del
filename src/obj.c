@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <sys/stat.h>
 #include "include/file.h"
+#include "include/path.h"
 #include "include/obj.h"
 #include "include/gp.h"
 
@@ -34,14 +35,20 @@ int objtype(const char *path)
 
 int rstObj(SystemPaths *syspaths, const char* arg)
 {
+	char objmdname       [NAME_MAX];
 	char objmdfile       [NAME_MAX];
 	char objmdPath       [PATH_MAX];
 	char objTrashPath    [PATH_MAX];
 	char objOriginalPath [PATH_MAX];
-	if (catStrings(objTrashPath,sizeof(objTrashPath),syspaths->trashPath,arg)) return 1;
-	if (catStrings(objmdfile,sizeof(objmdfile),arg,".trashinfo")) return 1;
-	if (catStrings(objmdPath,sizeof(objmdPath),syspaths->metaPath,objmdfile)) return 1;
-	if (readmdpath(objmdPath,objOriginalPath)) return 1;
+	if (mybaseName(objmdname,sizeof(objmdname),arg)) {
+		fprintf(stderr,"del: base name for '%s failed\n",arg);
+		return 1;
+	}
+	if (catStrings(objTrashPath,sizeof(objTrashPath),syspaths->trashPath,objmdname) ||
+		catStrings(objmdfile,sizeof(objmdfile),objmdname,".trashinfo") ||
+		catStrings(objmdPath,sizeof(objmdPath),syspaths->metaPath,objmdfile) ||
+		readmdpath(objmdPath,objOriginalPath)) return 1;
+
 	if (renameat2(0,objTrashPath,0,objOriginalPath,RENAME_NOREPLACE)) {
 		fprintf(stderr,"del: restoring failed -> %s\n",strerror(errno));
 		return 1;
@@ -50,7 +57,7 @@ int rstObj(SystemPaths *syspaths, const char* arg)
 		fprintf(stderr,"del: unlinking md file failed -> %s\n",strerror(errno));
 		return 1;
 	}
-	printf("Sucessfully restored %s to %s\n",arg,objOriginalPath);
+	printf("Sucessfully restored %s to %s\n",objmdname,objOriginalPath);
 	return 0;
 }
 

@@ -7,7 +7,7 @@
 #include "include/gp.h"
 #include "include/path.h"
 
-static int baseName(char *dest, size_t destSize, const char *arg)
+int mybaseName(char *dest, size_t destSize, const char *arg)
 {
     size_t len = strlen(arg);
     if (len == 0) return 1;
@@ -44,7 +44,7 @@ int processPath(const char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
 		fprintf(stderr,"del: Operation not allowed -> Interaction outside HOME is not allowed\n");
 		return 1;
 	}
-	if (baseName(obj->objectName,sizeof(obj->objectName),suppliedPath)) {
+	if (mybaseName(obj->objectName,sizeof(obj->objectName),suppliedPath)) {
 		fprintf(stderr,"del: base name for '%s failed\n",suppliedPath);
 		return 1;
 	}
