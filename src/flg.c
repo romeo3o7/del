@@ -2,7 +2,8 @@
 #include <stdio.h>
 #include "include/flg.h"
 #include "include/gp.h"
-#include "include/obj.h"
+#include "include/objmorph.h"
+#include "include/objstat.h"
 #include "include/path.h"
 
 // 0 succesful flag, 1 to disable flags, 2 flag failed or not found

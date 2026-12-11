@@ -1,37 +1,15 @@
 #define _GNU_SOURCE
 #include <dirent.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <string.h>
 #include <unistd.h>
 #include <stdio.h>
-#include <sys/stat.h>
 #include "include/file.h"
 #include "include/path.h"
-#include "include/obj.h"
+#include "include/objmorph.h"
+#include "include/objstat.h"
 #include "include/gp.h"
-
-int objtype(const char *path)
-{
-	struct stat st;
-	if (lstat(path,&st) == -1) {
-		fprintf(stderr,"del: object '%s' stat falied -> %s\n", path, strerror(errno));
-		return -1;
-	}
-	switch (st.st_mode & S_IFMT) {
-         case S_IFDIR:
-			 return 1;
-         case S_IFBLK:
-         case S_IFCHR:
-         case S_IFIFO:
-         case S_IFLNK:
-         case S_IFREG:
-         case S_IFSOCK:
-			 return 0;
-         default:
-			 fprintf(stderr,"del: type unsupported\n");
-			 return -1;
-	 }
-}
 
 int rstObj(SystemPaths *syspaths, const char* arg)
 {
@@ -49,7 +27,7 @@ int rstObj(SystemPaths *syspaths, const char* arg)
 		catStrings(objmdPath,sizeof(objmdPath),syspaths->metaPath,objmdfile) ||
 		readmdpath(objmdPath,objOriginalPath)) return 1;
 
-	if (renameat2(0,objTrashPath,0,objOriginalPath,RENAME_NOREPLACE)) {
+	if (moveTo(objTrashPath,objOriginalPath)) {
 		fprintf(stderr,"del: restoring failed -> %s\n",strerror(errno));
 		return 1;
 	}
@@ -61,44 +39,9 @@ int rstObj(SystemPaths *syspaths, const char* arg)
 	return 0;
 }
 
-static int isValidobj(const char *path)
+int moveTo(char *oldpath, char *newpath)
 {
-	struct stat buff;
-	if (lstat(path,&buff) == -1) {
-		if (errno == ENOENT || errno == ENOTDIR) return 0;
-		return -1;
-	}
-	return 1;
-}
-
-int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
-{
-	strcpy(obj->trashName,obj->objectName);
-	size_t uniqueValue = 1;
-	while(1) {
-		if (catStrings(obj->newObjectPath, sizeof(obj->newObjectPath), syspaths->trashPath,obj->trashName)) return 1;
-		int trashstat = isValidobj(obj->newObjectPath);
-		if (trashstat == 0) break;
-		if (trashstat == 1) {
-			char id[32];
-			snprintf(id,sizeof(id),".%zu" , uniqueValue++);
-			if (catStrings(obj->trashName, sizeof(obj->trashName),obj->objectName , id )) return 1;
-		}
-		else if (trashstat == -1) {
-			fprintf(stderr,"del: %s\n",strerror(errno));
-			return 1;
-		}
-	}
-	return 0;
-}
-
-int mvTotrash(ObjectAttr *obj)
-{
-	if (rename(obj->objectPath,obj->newObjectPath)) {
-		fprintf(stderr,"del: failed to move '%s'-> %s\n",obj->objectName,strerror(errno));
-		return 1;
-	}
-	return 0;
+	return renameat2(AT_FDCWD,oldpath,AT_FDCWD,newpath,RENAME_NOREPLACE);
 }
 
 int rmobj(const char *obj)
@@ -166,20 +109,3 @@ int clrdir(const char *path)
 	return status;
 }
 
-int viewDir(const char *path)
-{
-    DIR *dir;
-    struct dirent *ent;
-
-    dir = opendir(path);
-    if (!dir) {
-		fprintf(stderr,"del: opening %s: %s\n",path,strerror(errno));
-		return 1;
-    }
-    while ( (ent = readdir(dir)) != NULL) {
-		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
-		printf("%s\n" , ent->d_name);
-	}
-	closedir(dir);
-	return 0;
-}

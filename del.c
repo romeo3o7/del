@@ -9,7 +9,8 @@
 #include "src/include/path.h"
 #include "src/include/flg.h"
 #include "src/include/structure.h"
-#include "src/include/obj.h"
+#include "src/include/objmorph.h"
+#include "src/include/objstat.h"
 #include "src/include/file.h"
 
 int main(int argc, char *argv[]) {
@@ -68,7 +69,8 @@ int main(int argc, char *argv[]) {
 		if (createObjMDfile(&obj,&syspaths)) {
 			setANDcontinue(1)
 		}
-		if (mvTotrash(&obj)) {
+		if (moveTo(obj.objectPath,obj.newObjectPath)) {
+			fprintf(stderr,"del: failed to move '%s'-> %s\n",obj.objectName,strerror(errno));
 			if (unlink(obj.mdfilepath)) {
 				fprintf(stderr,"del: failed to remove orphaned '%s' -> %s",obj.mdfilepath, strerror(errno));
 			}
