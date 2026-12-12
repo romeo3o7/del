@@ -27,11 +27,18 @@ int mybaseName(char *dest, size_t destSize, const char *arg)
     return 0;
 }
 
-static int nothome(const char *home, const char *path)
+static int istrashpath(const char *trash, const char *path)
 {
+	// refuse
+	size_t trashlen = strlen(trash);
+	return !strncmp(trash,path,trashlen - sizeof("/files/"));
+}
+
+static int ishomepath(const char *home, const char *path)
+{
+	// accept
 	size_t homelen = strlen(home);
-	if (strncmp(home,path,homelen) != 0) return 1;
-	return 0;
+	return strncmp(home,path,homelen);
 }
 
 int processPath(const char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
@@ -40,8 +47,11 @@ int processPath(const char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
 		printf("del: Failed to locate '%s' -> %s\n",suppliedPath,strerror(errno));
 		return 1;
 	}
-	if (nothome(syspaths->homePath,obj->objectPath)) {
-		fprintf(stderr,"del: Operation not allowed -> Interaction outside HOME is not allowed\n");
+	if (ishomepath(syspaths->homePath,obj->objectPath)  ||
+		istrashpath(syspaths->trashPath,obj->objectPath) )
+	{
+
+		fprintf(stderr,"del: Operation not allowed\n");
 		return 1;
 	}
 	if (mybaseName(obj->objectName,sizeof(obj->objectName),suppliedPath)) {
