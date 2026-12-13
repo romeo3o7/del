@@ -3,6 +3,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 #include <stdio.h>
 #include "include/file.h"
@@ -10,6 +11,38 @@
 #include "include/objmorph.h"
 #include "include/objstat.h"
 #include "include/gp.h"
+
+int
+createmd(ObjectAttr *obj , SystemPaths *syspaths)
+{
+	char metadataPath[PATH_MAX];
+	if (catStrings(metadataPath, sizeof(metadataPath),syspaths->metaPath,obj->trashName) ||
+		catStrings(obj->mdfilepath,sizeof(obj->mdfilepath), metadataPath , ".trashinfo")) return 1;
+
+	char data[7024];
+	if (catStrings(data,sizeof(data),"[Trash Info]\nPath=",obj->objectPath)) {
+		return 1;
+	}
+
+	size_t datalen = strlen(data);
+	data[datalen++] = '\n';
+
+	char deletionTime[32];
+    time_t now = time(NULL);
+    struct tm *tm = localtime(&now);
+    if ( !tm ||
+		strftime(deletionTime, sizeof(deletionTime),
+		"%Y-%m-%dT%H:%M:%S\n", tm) == 0
+	   )
+	{
+		fprintf(stderr,"del: date retrival failed -> %s\n",strerror(errno));
+        return 1;
+    }
+
+	if (catStrings(data + datalen , sizeof(data) - datalen, "DeletionDate=", deletionTime)) return 1;
+	if (wrfile(obj->mdfilepath,data)) return 1;
+	return 0;
+}
 
 int rstObj(SystemPaths *syspaths, const char* arg)
 {
@@ -24,8 +57,9 @@ int rstObj(SystemPaths *syspaths, const char* arg)
 	}
 	if (catStrings(objTrashPath,sizeof(objTrashPath),syspaths->trashPath,objmdname) ||
 		catStrings(objmdfile,sizeof(objmdfile),objmdname,".trashinfo") ||
-		catStrings(objmdPath,sizeof(objmdPath),syspaths->metaPath,objmdfile) ||
-		readmdpath(objmdPath,objOriginalPath)) return 1;
+		catStrings(objmdPath,sizeof(objmdPath),syspaths->metaPath,objmdfile)) return 1;
+
+	if (readmdpath(objmdPath,objOriginalPath)) return 1;
 
 	if (moveTo(objTrashPath,objOriginalPath)) {
 		fprintf(stderr,"del: restoring failed -> %s\n",strerror(errno));

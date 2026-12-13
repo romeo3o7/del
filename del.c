@@ -11,7 +11,6 @@
 #include "src/include/structure.h"
 #include "src/include/objmorph.h"
 #include "src/include/objstat.h"
-#include "src/include/file.h"
 
 int main(int argc, char *argv[]) {
 	if (argc == 1) {
@@ -66,7 +65,7 @@ int main(int argc, char *argv[]) {
 		if (findTrashCandidate(&obj,&syspaths)) {
 			setANDcontinue(1)
 		}
-		if (createObjMDfile(&obj,&syspaths)) {
+		if (createmd(&obj,&syspaths)) {
 			setANDcontinue(1)
 		}
 		if (moveTo(obj.objectPath,obj.newObjectPath)) {

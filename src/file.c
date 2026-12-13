@@ -1,57 +1,23 @@
 #include <fcntl.h>
 #include <errno.h>
-#include <dirent.h>
 #include <string.h>
-#include <time.h>
 #include <unistd.h>
 #include <stdio.h>
-#include "include/gp.h"
 #include "include/file.h"
 
-int createObjMDfile(ObjectAttr *obj , SystemPaths *syspaths)
+int wrfile(const char *objpath, const char *data)
 {
-	char metadataPath[PATH_MAX];
-	if (catStrings(metadataPath, sizeof(metadataPath),syspaths->metaPath,obj->trashName)) return 1;
-
-	if (catStrings(obj->mdfilepath,sizeof(obj->mdfilepath), metadataPath , ".trashinfo")) return 1;
-
-	int fd = open(obj->mdfilepath, O_WRONLY | O_CREAT,0600);
+	int fd = open(objpath, O_WRONLY | O_CREAT | O_EXCL , 0600);
 	if (fd < 0) {
-		fprintf(stderr,"del: opening md file '%s' failed -> %s\n",obj->trashName, strerror(errno));
+		fprintf(stderr,"del: opening md file '%s' failed -> %s\n",objpath, strerror(errno));
 		return 1;
 	}
+	size_t datalen = strlen(data);
+	ssize_t bwritten = write(fd, data, datalen);
 
-	char *x = "[Trash Info]\nPath=";
-
-	char data[PATH_MAX + NAME_MAX + 32];
-	if (catStrings(data,sizeof(data),x,obj->objectPath)) {
-		close(fd);
-		return 1;
-	}
-
-	size_t dlen = strlen(data);
-	data[dlen++] = '\n';
-	data[dlen] = '\0';
-
-	char deletionTime[32];
-    time_t now = time(NULL);
-    struct tm *tm = localtime(&now);
-
-    if (!tm || strftime(deletionTime, sizeof(deletionTime),"%Y-%m-%dT%H:%M:%S\n", tm) == 0) {
-		fprintf(stderr,"del: date -> %s\n",strerror(errno));
-        close(fd);
-        return 1;
-    }
-
-	char *y = "DeletionDate=";
-
-	if (catStrings(data + dlen ,sizeof(data) - dlen ,y,deletionTime)) {
-		close(fd);
-		return 1;
-	}
-
-	if (write(fd, data , strlen(data)) < 0 ) {
-		fprintf(stderr,"del: write to md file '%s' failed -> %s\n", obj->trashName,strerror(errno));
+	if (bwritten < 0 || (size_t)bwritten < datalen ) {
+		fprintf(stderr,"del: write to md file failed removing stale file\n");
+		unlink(objpath);
 		close(fd);
 		return 1;
 	}
