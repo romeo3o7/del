@@ -26,12 +26,12 @@ static int ogtfilepath(const char *objmdPath,char *pathbuff, size_t pathbuffsize
 	char *temp = data + headsize;
 	char *pathend = strchr(temp,'\n');
 	if (pathend == NULL) {
-		fprintf(stderr,"del: corrupted metadata file '%s'",objmdPath);
+		fprintf(stderr,"del: corrupted metadata file '%s'\n",objmdPath);
 		return 1;
 	}
 	ptrdiff_t pathsize = pathend - temp;
 	if (pathsize == 0 || (size_t)pathsize + 1 > pathbuffsize) {
-		fprintf(stderr,"del: path field size is empty or too large '%s'",objmdPath);
+		fprintf(stderr,"del: path field size is empty or too large '%s'\n",objmdPath);
 		return 1;
 	}
 	memcpy(pathbuff,temp,(size_t)pathsize);

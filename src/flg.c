@@ -47,7 +47,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 	else if (strcmp("-clr",arg) == 0 ) {
 		const char *dirs[] = {syspaths->trashPath , syspaths->metaPath};
 		int confstatus = conf("Are You Sure? All Trash Content Will be Removed");
-		if (confstatus != 0) return (confstatus == 1) ? 1 : 2;
+		if (confstatus != 0) return (confstatus == 1) ? 0 : 2;
 		for (int i = 0; i < 2; i++ ) {
 			const char *cd = dirs[i];
 			if(clrdir(cd)) return 2;

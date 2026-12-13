@@ -71,7 +71,7 @@ int main(int argc, char *argv[]) {
 		if (moveTo(obj.objectPath,obj.newObjectPath)) {
 			fprintf(stderr,"del: failed to move '%s'-> %s\n",obj.objectName,strerror(errno));
 			if (unlink(obj.mdfilepath)) {
-				fprintf(stderr,"del: failed to remove orphaned '%s' -> %s",obj.mdfilepath, strerror(errno));
+				fprintf(stderr,"del: failed to remove orphaned '%s' -> %s\n",obj.mdfilepath, strerror(errno));
 			}
 			setANDcontinue(1)
 		}
