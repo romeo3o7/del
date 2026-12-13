@@ -30,8 +30,9 @@ int mybaseName(char *dest, size_t destSize, const char *arg)
 static int istrashpath(const char *trash, const char *path)
 {
 	// refuse
-	size_t trashlen = strlen(trash);
-	return !strncmp(trash,path,trashlen - sizeof("/files/"));
+	size_t trashlen = strlen(trash) - (sizeof("/files/") - sizeof((char)'\0'));
+	return strncmp(trash,path,trashlen) == 0 &&
+		(path[trashlen] == '\0' || path[trashlen] == '/');
 }
 
 static int ishomepath(const char *home, const char *path)
@@ -99,7 +100,7 @@ int getsyspaths(SystemPaths *syspaths)
 	char *xdgData = getenv("XDG_DATA_HOME");
 	char dataPath[PATH_MAX];
 	if(!xdgData || xdgData[0] == '\0') {
-		if (catStrings(dataPath,sizeof(dataPath),syspaths->homePath,".local/share")) return 1;
+		if (catStrings(dataPath,sizeof(dataPath),syspaths->homePath,".local/share/")) return 1;
 	} else {
 		size_t xdgSize = strlen(xdgData);
 		if (xdgSize >= sizeof(dataPath)) {
@@ -113,14 +114,14 @@ int getsyspaths(SystemPaths *syspaths)
 		}
 	}
 
-	if (catStrings(syspaths->trashPath,sizeof(syspaths->trashPath),dataPath,"/Trash/files/")) return 1;
+	if (catStrings(syspaths->trashPath,sizeof(syspaths->trashPath),dataPath,"Trash/files/")) return 1;
 
 	if (access(syspaths->trashPath , F_OK) < 0 ) {
 		fprintf(stderr,"del: Trash directory not found\n");
 		return 1;
 	}
 
-	if (catStrings(syspaths->metaPath,sizeof(syspaths->metaPath),dataPath,"/Trash/info/")) return 1;
+	if (catStrings(syspaths->metaPath,sizeof(syspaths->metaPath),dataPath,"Trash/info/")) return 1;
 
 	if (access(syspaths->metaPath , F_OK) < 0 ) {
 		fprintf(stderr,"del: Meta directory not found\n");
