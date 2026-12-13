@@ -12,8 +12,34 @@
 #include "include/objstat.h"
 #include "include/gp.h"
 
-int
-createmd(ObjectAttr *obj , SystemPaths *syspaths)
+static int ogtfilepath(const char *objmdPath,char *pathbuff, size_t pathbuffsize)
+{
+	char data[7000];
+	if (rdfile(objmdPath,data,sizeof(data))) return 1;
+
+	char header[] = "[Trash Info]\nPath=";
+	size_t headsize = sizeof(header) - 1;
+	if (strncmp(data,header,headsize) != 0) {
+		fprintf(stderr,"del: corrupted header in metadata file '%s'\n",objmdPath);
+		return 1;
+	}
+	char *temp = data + headsize;
+	char *pathend = strchr(temp,'\n');
+	if (pathend == NULL) {
+		fprintf(stderr,"del: corrupted metadata file '%s'",objmdPath);
+		return 1;
+	}
+	ptrdiff_t pathsize = pathend - temp;
+	if (pathsize == 0 || (size_t)pathsize + 1 > pathbuffsize) {
+		fprintf(stderr,"del: path field size is empty or too large '%s'",objmdPath);
+		return 1;
+	}
+	memcpy(pathbuff,temp,(size_t)pathsize);
+	pathbuff[pathsize] = '\0';
+	return 0;
+}
+
+int createmd(ObjectAttr *obj , SystemPaths *syspaths)
 {
 	char metadataPath[PATH_MAX];
 	if (catStrings(metadataPath, sizeof(metadataPath),syspaths->metaPath,obj->trashName) ||
@@ -59,7 +85,7 @@ int rstObj(SystemPaths *syspaths, const char* arg)
 		catStrings(objmdfile,sizeof(objmdfile),objmdname,".trashinfo") ||
 		catStrings(objmdPath,sizeof(objmdPath),syspaths->metaPath,objmdfile)) return 1;
 
-	if (readmdpath(objmdPath,objOriginalPath)) return 1;
+	if (ogtfilepath(objmdPath,objOriginalPath,sizeof(objOriginalPath))) return 1;
 
 	if (moveTo(objTrashPath,objOriginalPath)) {
 		fprintf(stderr,"del: restoring failed -> %s\n",strerror(errno));

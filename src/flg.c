@@ -14,7 +14,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 	if (argLen == 2 && arg[0] == '-' && arg[1] == '-') return 1;
 
 	index++;
-	if (strcmp("-restore",arg) == 0 ) {
+	if (strcmp("-R",arg) == 0 ) {
 		if (args[index] == NULL) {
 			fprintf(stderr,"del: specify an object to restore\n");
 			return 2;

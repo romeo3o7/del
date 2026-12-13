@@ -1,4 +1,5 @@
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <errno.h>
 #include <string.h>
 #include <unistd.h>
@@ -25,29 +26,31 @@ int wrfile(const char *objpath, const char *data)
 	return 0;
 }
 
-int readmdpath(const char *objmdPath,char *dest)
+int rdfile(const char *objpath,char *databuffer, size_t buffersize)
 {
-	int fd = open(objmdPath,O_RDONLY);
-	if (fd < 0) {
-		fprintf(stderr,"del: opening md file failed -> %s\n",strerror(errno));
+
+	struct stat sb;
+	int fd = open(objpath,O_RDONLY);
+	if (fd < 0 || fstat(fd,&sb) == -1) {
+		fprintf(stderr,"del: opening metadata file '%s' failed -> %s\n", objpath, strerror(errno));
+		if (fd >= 0) close(fd);
 		return 1;
 	}
-	size_t header = sizeof("[Trash Info]\nPath=");
-	char buffer[PATH_MAX];
-	lseek(fd,(long)header-1,SEEK_SET);
-	ssize_t biread = read(fd,buffer,sizeof(buffer)-1);
-	if ( biread  == -1 ) {
-		fprintf(stderr,"del->read %s: %s\n",objmdPath,strerror(errno));
+
+	ssize_t biread = read(fd,databuffer,buffersize);
+	if (biread  == -1) {
+		fprintf(stderr,"del: reading file '%s' failed -> %s\n",objpath,strerror(errno));
 		close(fd);
 		return 1;
 	}
-	buffer[biread] = '\0';
-	size_t o = 0;
-	for(;(buffer[o] != '\n') && (buffer[o] != '\0') ;o++) {
-		dest[o] = buffer[o];
-	}
-	dest[o] = '\0';
-
 	close(fd);
+
+	off_t filesize = sb.st_size;
+	if ((size_t)biread >= buffersize || filesize != biread) {
+		fprintf(stderr,"del: file '%s' is either too large or truncated\n",objpath);
+		return 1;
+	}
+	databuffer[biread] = '\0';
 	return 0;
 }
+

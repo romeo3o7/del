@@ -10,10 +10,10 @@ void usage(void)
 		"del [object] (to delete an object)\n"
 		"del -- (to disable flags)\n"
 		"\tdel [flag]\n"
-		"\t-ls\t\tto View Trash content\n"
-		"\t-clr\t\tto Clear Trash content\n"
-		"\t-fr\t\tto permanently remove an object\n"
-		"\t-restore\tto restore an object (the object exact Trash name is needed)\n";
+		"\t-ls\t\tView Trash content\n"
+		"\t-cl\t\tClear Trash content\n"
+		"\t-fr\t\tpermanently remove an object\n"
+		"\t-R\t\trestore an object (the object exact Trash name\n";
 	write(1,msg,sizeof(msg));
 }
 

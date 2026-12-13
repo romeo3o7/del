@@ -1,7 +1,6 @@
 #include <dirent.h>
 #include <errno.h>
 #include <string.h>
-#include <stdio.h>
 #include <sys/stat.h>
 #include "include/gp.h"
 #include "include/objstat.h"
