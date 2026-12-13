@@ -25,7 +25,7 @@ static int ogtfilepath(const char *objmdPath,char *pathbuff, size_t pathbuffsize
 	}
 	char *temp = data + headsize;
 	char *pathend = strchr(temp,'\n');
-	if (pathend == NULL) {
+	if (pathend == NULL || strncmp(pathend + 1,"DeletionDate=",13) != 0) {
 		fprintf(stderr,"del: corrupted metadata file '%s'\n",objmdPath);
 		return 1;
 	}
