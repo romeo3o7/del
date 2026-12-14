@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include "include/gp.h"
 #include "include/objstat.h"
+#include "include/proc.h"
 
 static int isValidobj(const char *path)
 {
@@ -38,21 +39,10 @@ int objtype(const char *path)
 	 }
 }
 
-int viewDir(const char *path)
+int viewDir(char *path)
 {
-	DIR *dir;
-	struct dirent *ent;
-
-	dir = opendir(path);
-	if (!dir) {
-		fprintf(stderr,"del: opening %s: %s\n",path,strerror(errno));
-		return 1;
-	}
-	while ( (ent = readdir(dir)) != NULL) {
-		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0 ) continue;
-		printf("%s\n" , ent->d_name);
-	}
-	closedir(dir);
+	char *argument[] = {"ls", "--color", path};
+	if (task("/usr/bin/ls",argument) == -1) return 1;
 	return 0;
 }
 
