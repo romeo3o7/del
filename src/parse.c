@@ -32,15 +32,25 @@ int parsePath(char *path)
 	for (char *tok = strtok(path,"/"); tok; tok = strtok(NULL,"/"))
 	{
 		push(&stack,tok);
-		if (strcmp(tok,".") == 0) pop(&stack);
+
+		if (strcmp(tok,".") == 0)
+		{
+			pop(&stack);
+		}
+
 		if (strcmp(tok,"..") == 0 )
 		{
 			pop(&stack);
-			int isEmpty = stack.top == -1;
-			top = isEmpty ? "" : stack.objects[stack.top];
+			int isStackEmpty = stack.top == -1;
+			top = isStackEmpty ? "" : stack.objects[stack.top];
 			int isprevdd = strcmp(top,"..") == 0;
-			if (!isprevdd && !isEmpty) { pop(&stack); continue; }
-			if (!abs) push(&stack,tok);
+			if (isprevdd || isStackEmpty)
+			{
+				if (!abs) push(&stack,tok);
+				continue;
+			}
+
+			pop(&stack);
 		}
 	}
 
