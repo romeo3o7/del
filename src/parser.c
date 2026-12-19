@@ -130,7 +130,7 @@ int processPath(char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
 		fprintf(stderr,"del: Operation not allowed\n");
 		return 1;
 	}
-	if (mybaseName(obj->objectName,sizeof(obj->objectName),suppliedPath)) {
+	if (mybaseName(obj->objectName,sizeof(obj->objectName),obj->objectPath)) {
 		fprintf(stderr,"del: base name for '%s failed\n",suppliedPath);
 		return 1;
 	}
