@@ -4,7 +4,7 @@
 #include "include/gp.h"
 #include "include/objmorph.h"
 #include "include/objstat.h"
-#include "include/path.h"
+#include "include/parser.h"
 
 // 0 succesful flag, 1 to disable flags, 2 flag failed or not found
 int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
@@ -32,7 +32,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		}
 
 		while(args[index] != NULL) {
-			const char *curr = args[index++];
+			char *curr = args[index++];
 			if (processPath(curr,syspaths,obj)) return 2;
 			char promptbuff [512];
 			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' Will be Removed Permanently",curr);
@@ -44,7 +44,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return 0;
 	}
 
-	else if (strcmp("-cl",arg) == 0 ) {
+	else if (strcmp("-clr",arg) == 0 ) {
 		const char *dirs[] = {syspaths->trashPath , syspaths->metaPath};
 		int confstatus = conf("Are You Sure? All Trash Content Will be Removed");
 		if (confstatus != 0) return (confstatus == 1) ? 0 : 2;

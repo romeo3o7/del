@@ -7,6 +7,7 @@
 #include <string.h>
 #include "src/include/gp.h"
 #include "src/include/path.h"
+#include "src/include/parser.h"
 #include "src/include/flg.h"
 #include "src/include/structure.h"
 #include "src/include/objmorph.h"

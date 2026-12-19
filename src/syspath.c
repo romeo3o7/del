@@ -1,66 +1,10 @@
 #include <string.h>
 #include <stdlib.h>
-#include <errno.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <linux/limits.h>
 #include "include/gp.h"
 #include "include/path.h"
-
-int mybaseName(char *dest, size_t destSize, const char *arg)
-{
-    size_t len = strlen(arg);
-    if (len == 0) return 1;
-    size_t right = len - 1;
-	// start from the end, if '/' trim
-    while (right > 0 && arg[right] == '/') right--;
-	if (arg[right] == '/' && right == 0) return 1;
-
-    size_t left = right;
-	// start where right stopped, trim out '/' prefix
-    while (left > 0 && arg[left - 1] != '/') left--;
-	// how much to copy
-    size_t delta = right - left + 1;
-	if (delta >= destSize - sizeof(".100.trashinfo")) return 1;
-    memcpy(dest, arg + left, delta);
-    dest[delta] = '\0';
-    return 0;
-}
-
-static int istrashpath(const char *trash, const char *path)
-{
-	// refuse
-	size_t trashlen = strlen(trash) - (sizeof("/files/") - sizeof((char)'\0'));
-	return strncmp(trash,path,trashlen) == 0 &&
-		(path[trashlen] == '\0' || path[trashlen] == '/');
-}
-
-static int ishomepath(const char *home, const char *path)
-{
-	// accept
-	size_t homelen = strlen(home);
-	return strncmp(home,path,homelen);
-}
-
-int processPath(const char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
-{
-	if (realpath(suppliedPath,obj->objectPath) == NULL) {
-		printf("del: Failed to locate '%s' -> %s\n",suppliedPath,strerror(errno));
-		return 1;
-	}
-	if (ishomepath(syspaths->homePath,obj->objectPath)  ||
-		istrashpath(syspaths->trashPath,obj->objectPath) )
-	{
-
-		fprintf(stderr,"del: Operation not allowed\n");
-		return 1;
-	}
-	if (mybaseName(obj->objectName,sizeof(obj->objectName),suppliedPath)) {
-		fprintf(stderr,"del: base name for '%s failed\n",suppliedPath);
-		return 1;
-	}
-	return 0;
-}
 
 static int traildash(char *s, size_t strlen, size_t buffsize)
 {
