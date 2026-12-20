@@ -68,30 +68,31 @@ int createmdfile(ObjectAttr *obj)
 
 int rstObj(SystemPaths *syspaths, const char* arg)
 {
-	char objmdpath       [NAME_MAX];
-	char objmdfile       [NAME_MAX];
-	char objmdPath       [PATH_MAX];
-	char objTrashPath    [PATH_MAX];
-	char objOriginalPath [PATH_MAX];
-	if (mybaseName(objmdpath,sizeof(objmdpath),arg)) {
+	char objname    [NAME_MAX];
+	char objmdpath  [PATH_MAX];
+	char objtshpath [PATH_MAX];
+	char objoldpath [PATH_MAX];
+	if (mybaseName(objname,sizeof(objname),arg))
+	{
 		fprintf(stderr,"del: base name for '%s failed\n",arg);
 		return 1;
 	}
-	if (catStrings(objTrashPath,sizeof(objTrashPath),syspaths->trashPath,objmdpath) ||
-		catStrings(objmdfile,sizeof(objmdfile),objmdpath,".trashinfo") ||
-		catStrings(objmdPath,sizeof(objmdPath),syspaths->metaPath,objmdfile)) return 1;
 
-	if (ogtfilepath(objmdPath,objOriginalPath,sizeof(objOriginalPath))) return 1;
+	if (catStrings(objtshpath, sizeof(objtshpath), syspaths->trashPath,objname)) return 1;
+	int bw = snprintf(objmdpath, sizeof(objmdpath), "%s%s.trashinfo" , syspaths->metaPath, objname);
+	if (bw < 0 || (size_t)bw >= sizeof(objmdpath)) return 1;
 
-	if (moveTo(objTrashPath,objOriginalPath)) {
+	if (ogtfilepath(objmdpath,objoldpath,sizeof(objoldpath))) return 1;
+
+	if (moveTo(objtshpath,objoldpath)) {
 		fprintf(stderr,"del: restoring failed -> %s\n",strerror(errno));
 		return 1;
 	}
-	if (unlink(objmdPath) < 0) {
+	if (unlink(objmdpath) < 0) {
 		fprintf(stderr,"del: unlinking md file failed -> %s\n",strerror(errno));
 		return 1;
 	}
-	printf("Sucessfully restored %s to %s\n",objmdpath,objOriginalPath);
+	printf("Sucessfully restored '%s' to '%s'\n", objname, objoldpath);
 	return 0;
 }
 

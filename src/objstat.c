@@ -53,7 +53,9 @@ int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 	while(1)
 	{
 		if (catStrings(obj->objtshpath, sizeof(obj->objtshpath), syspaths->trashPath,candidate)) return 1;
-		snprintf(obj->objmdpath, sizeof(obj->objmdpath), "%s%s.trashinfo" , syspaths->metaPath, candidate);
+		int bw = snprintf(obj->objmdpath, sizeof(obj->objmdpath), "%s%s.trashinfo" , syspaths->metaPath, candidate);
+		if (bw < 0 || (size_t)bw >= sizeof(obj->objmdpath)) return 1;
+
 		int trashstat = isValidobj(obj->objtshpath);
 		int metastat  = isValidobj(obj->objmdpath);
 
