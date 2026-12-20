@@ -4,18 +4,17 @@
 #include <linux/limits.h>
 
 typedef struct {
-    char objectName      [NAME_MAX];
-    char objectPath      [PATH_MAX];
-	char trashName       [NAME_MAX];
-	char newObjectPath   [PATH_MAX];
-	char mdfilepath      [PATH_MAX];
+    char objname	[NAME_MAX];
+    char objpath    [PATH_MAX];
+	char objtshpath [PATH_MAX];
+	char objmdpath  [PATH_MAX];
 } ObjectAttr;
 
 
 typedef struct  {
-	char trashPath       [PATH_MAX];
-	char metaPath        [PATH_MAX];
-	char homePath        [PATH_MAX];
+	char trashPath [PATH_MAX];
+	char metaPath  [PATH_MAX];
+	char homePath  [PATH_MAX];
 } SystemPaths;
 
 #endif

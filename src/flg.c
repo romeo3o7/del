@@ -39,7 +39,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) return 2;
 			int confstatus = conf(promptbuff);
 			if (confstatus != 0) continue;
-			if (rmobj(obj->objectPath)) return 2;
+			if (rmobj(obj->objpath)) return 2;
 		}
 		return 0;
 	}

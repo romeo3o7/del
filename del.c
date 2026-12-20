@@ -44,16 +44,19 @@ int main(int argc, char *argv[]) {
 				case  2: default: return EXIT_FAILURE;
 			}
 		}
-		if (processPath(arg,&syspaths,&obj)) {
+		if (processPath(arg,&syspaths,&obj))
+		{
 			setANDcontinue(1)
 		}
-		int typestat = objtype(obj.objectPath);
-		if (typestat == -1) {
+		int typestat = objtype(obj.objpath);
+		if (typestat == -1)
+		{
 			setANDcontinue(1)
 		}
-		else if (typestat == 1) {
+		else if (typestat == 1)
+		{
 			char promptbuff[512];
-			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", obj.objectName);
+			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", obj.objname);
 			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) {
 				setANDcontinue(1)
 			}
@@ -63,16 +66,18 @@ int main(int argc, char *argv[]) {
 			}
 			else if (confstatus ==  1) continue;
 		}
-		if (findTrashCandidate(&obj,&syspaths)) {
+
+		if (findTrashCandidate(&obj,&syspaths) || createmdfile(&obj))
+		{
 			setANDcontinue(1)
 		}
-		if (createmd(&obj,&syspaths)) {
-			setANDcontinue(1)
-		}
-		if (moveTo(obj.objectPath,obj.newObjectPath)) {
-			fprintf(stderr,"del: failed to move '%s'-> %s\n",obj.objectName,strerror(errno));
-			if (unlink(obj.mdfilepath)) {
-				fprintf(stderr,"del: failed to remove orphaned '%s' -> %s\n",obj.mdfilepath, strerror(errno));
+
+		if (moveTo(obj.objpath,obj.objtshpath))
+		{
+			fprintf(stderr,"del: failed to move '%s'-> %s\n",obj.objname,strerror(errno));
+			if (unlink(obj.objmdpath))
+			{
+				fprintf(stderr,"del: failed to remove orphaned '%s' -> %s\n",obj.objmdpath, strerror(errno));
 			}
 			setANDcontinue(1)
 		}

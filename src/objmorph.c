@@ -39,14 +39,10 @@ static int ogtfilepath(const char *objmdPath,char *pathbuff, size_t pathbuffsize
 	return 0;
 }
 
-int createmd(ObjectAttr *obj , SystemPaths *syspaths)
+int createmdfile(ObjectAttr *obj)
 {
-	char metadataPath[PATH_MAX];
-	if (catStrings(metadataPath, sizeof(metadataPath),syspaths->metaPath,obj->trashName) ||
-		catStrings(obj->mdfilepath,sizeof(obj->mdfilepath), metadataPath , ".trashinfo")) return 1;
-
 	char data[7024];
-	if (catStrings(data,sizeof(data),"[Trash Info]\nPath=",obj->objectPath)) {
+	if (catStrings(data,sizeof(data),"[Trash Info]\nPath=",obj->objpath)) {
 		return 1;
 	}
 
@@ -66,23 +62,23 @@ int createmd(ObjectAttr *obj , SystemPaths *syspaths)
     }
 
 	if (catStrings(data + datalen , sizeof(data) - datalen, "DeletionDate=", deletionTime)) return 1;
-	if (wrfile(obj->mdfilepath,data)) return 1;
+	if (wrfile(obj->objmdpath,data)) return 1;
 	return 0;
 }
 
 int rstObj(SystemPaths *syspaths, const char* arg)
 {
-	char objmdname       [NAME_MAX];
+	char objmdpath       [NAME_MAX];
 	char objmdfile       [NAME_MAX];
 	char objmdPath       [PATH_MAX];
 	char objTrashPath    [PATH_MAX];
 	char objOriginalPath [PATH_MAX];
-	if (mybaseName(objmdname,sizeof(objmdname),arg)) {
+	if (mybaseName(objmdpath,sizeof(objmdpath),arg)) {
 		fprintf(stderr,"del: base name for '%s failed\n",arg);
 		return 1;
 	}
-	if (catStrings(objTrashPath,sizeof(objTrashPath),syspaths->trashPath,objmdname) ||
-		catStrings(objmdfile,sizeof(objmdfile),objmdname,".trashinfo") ||
+	if (catStrings(objTrashPath,sizeof(objTrashPath),syspaths->trashPath,objmdpath) ||
+		catStrings(objmdfile,sizeof(objmdfile),objmdpath,".trashinfo") ||
 		catStrings(objmdPath,sizeof(objmdPath),syspaths->metaPath,objmdfile)) return 1;
 
 	if (ogtfilepath(objmdPath,objOriginalPath,sizeof(objOriginalPath))) return 1;
@@ -95,7 +91,7 @@ int rstObj(SystemPaths *syspaths, const char* arg)
 		fprintf(stderr,"del: unlinking md file failed -> %s\n",strerror(errno));
 		return 1;
 	}
-	printf("Sucessfully restored %s to %s\n",objmdname,objOriginalPath);
+	printf("Sucessfully restored %s to %s\n",objmdpath,objOriginalPath);
 	return 0;
 }
 

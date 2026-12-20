@@ -1,4 +1,3 @@
-#include <dirent.h>
 #include <errno.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -48,18 +47,28 @@ int viewDir(char *path)
 
 int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 {
-	strcpy(obj->trashName,obj->objectName);
+	char candidate[NAME_MAX];
+	strcpy(candidate,obj->objname);
 	size_t uniqueValue = 1;
-	while(1) {
-		if (catStrings(obj->newObjectPath, sizeof(obj->newObjectPath), syspaths->trashPath,obj->trashName)) return 1;
-		int trashstat = isValidobj(obj->newObjectPath);
-		if (trashstat == 0) break;
-		if (trashstat == 1) {
+	while(1)
+	{
+		if (catStrings(obj->objtshpath, sizeof(obj->objtshpath), syspaths->trashPath,candidate)) return 1;
+		snprintf(obj->objmdpath, sizeof(obj->objmdpath), "%s%s.trashinfo" , syspaths->metaPath, candidate);
+		int trashstat = isValidobj(obj->objtshpath);
+		int metastat  = isValidobj(obj->objmdpath);
+
+		if (trashstat == 0 && metastat == 0)
+		{
+			break;
+		}
+		if (trashstat == 1 || metastat == 1)
+		{
 			char id[32];
 			snprintf(id,sizeof(id),".%zu" , uniqueValue++);
-			if (catStrings(obj->trashName, sizeof(obj->trashName),obj->objectName , id )) return 1;
+			if (catStrings(candidate, sizeof(candidate),obj->objname , id )) return 1;
 		}
-		else if (trashstat == -1) {
+		else if (trashstat == -1 || metastat == -1)
+		{
 			fprintf(stderr,"del: %s\n",strerror(errno));
 			return 1;
 		}

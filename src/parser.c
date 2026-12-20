@@ -7,6 +7,7 @@
 #include "include/structure.h"
 
 // path max = 4096 - 1 for '/' - 1 for \0 = 4094 / 2 = 2047
+// so im thinking max theortically is 2047 seprate objs
 #define Capacity 4000
 
 typedef struct {
@@ -119,18 +120,18 @@ static int ishomepath(const char *home, const char *path)
 
 int processPath(char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
 {
-	if (realpath_butBetter(suppliedPath, obj->objectPath, sizeof(obj->objectPath))) {
+	if (realpath_butBetter(suppliedPath, obj->objpath, sizeof(obj->objpath))) {
 		printf("del: Failed to locate '%s' -> %s\n",suppliedPath,strerror(errno));
 		return 1;
 	}
-	if (ishomepath(syspaths->homePath,obj->objectPath)  ||
-		istrashpath(syspaths->trashPath,obj->objectPath) )
+	if (ishomepath(syspaths->homePath,obj->objpath)  ||
+		istrashpath(syspaths->trashPath,obj->objpath) )
 	{
 
 		fprintf(stderr,"del: Operation not allowed\n");
 		return 1;
 	}
-	if (mybaseName(obj->objectName,sizeof(obj->objectName),obj->objectPath)) {
+	if (mybaseName(obj->objname,sizeof(obj->objname),obj->objpath)) {
 		fprintf(stderr,"del: base name for '%s failed\n",suppliedPath);
 		return 1;
 	}
