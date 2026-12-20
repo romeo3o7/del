@@ -22,7 +22,8 @@ static int isStackEmpty(Stack *stack)
 
 static void pop(Stack *stack)
 {
-	if (isStackEmpty(stack)) {
+	if (isStackEmpty(stack))
+	{
 		return;
 	}
 	stack->top--;
@@ -120,8 +121,9 @@ static int ishomepath(const char *home, const char *path)
 
 int processPath(char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
 {
-	if (realpath_butBetter(suppliedPath, obj->objpath, sizeof(obj->objpath))) {
-		printf("del: Failed to locate '%s' -> %s\n",suppliedPath,strerror(errno));
+	if (realpath_butBetter(suppliedPath, obj->objpath, sizeof(obj->objpath)))
+	{
+		printf("del: Failed to locate '%s': %s\n",suppliedPath,strerror(errno));
 		return 1;
 	}
 	if (ishomepath(syspaths->homePath,obj->objpath)  ||
@@ -131,7 +133,8 @@ int processPath(char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
 		fprintf(stderr,"del: Operation not allowed\n");
 		return 1;
 	}
-	if (mybaseName(obj->objname,sizeof(obj->objname),obj->objpath)) {
+	if (mybaseName(obj->objname,sizeof(obj->objname),obj->objpath))
+	{
 		fprintf(stderr,"del: base name for '%s failed\n",suppliedPath);
 		return 1;
 	}

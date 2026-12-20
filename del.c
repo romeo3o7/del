@@ -8,13 +8,15 @@
 #include "src/include/gp.h"
 #include "src/include/path.h"
 #include "src/include/parser.h"
+#include "src/include/file.h"
 #include "src/include/flg.h"
 #include "src/include/structure.h"
 #include "src/include/objmorph.h"
 #include "src/include/objstat.h"
 
 int main(int argc, char *argv[]) {
-	if (argc == 1) {
+	if (argc == 1)
+	{
 		fprintf(stderr,"del: include an object to delete\ntry 'del -h' for more information\n");
 		return EXIT_FAILURE;
 	}
@@ -33,12 +35,14 @@ int main(int argc, char *argv[]) {
 	int status = 0;
 	int disableFlag = 0;
 
-	for (int i = 1; i < argc; i++) {
+	for (int i = 1; i < argc; i++)
+	{
 		char *arg = argv[i];
 		ObjectAttr obj = {0};
 		if (disableFlag == 0 && arg[0] == '-') {
 			int flagReturn = flagHand(&syspaths,&obj,i,argv);
-			switch(flagReturn) {
+			switch(flagReturn)
+			{
 				case  0: return 0;
 				case  1: disableFlag = 1; continue;
 				case  2: default: return EXIT_FAILURE;

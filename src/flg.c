@@ -14,7 +14,8 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 	if (argLen == 2 && arg[0] == '-' && arg[1] == '-') return 1;
 
 	index++;
-	if (strcmp("-R",arg) == 0 ) {
+	if (strcmp("-R",arg) == 0 )
+	{
 		if (args[index] == NULL) {
 			fprintf(stderr,"del: specify an object to restore\n");
 			return 2;
@@ -25,17 +26,20 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return 0;
 	}
 
-	else if (strcmp("-fr",arg) == 0) {
-		if (args[index] == NULL) {
+	else if (strcmp("-fr",arg) == 0)
+	{
+		if (args[index] == NULL)
+		{
 			fprintf(stderr,"del: specify an object to remove\n");
 			return 2;
 		}
 
-		while(args[index] != NULL) {
+		while(args[index] != NULL)
+		{
 			char *curr = args[index++];
 			if (processPath(curr,syspaths,obj)) return 2;
 			char promptbuff [512];
-			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' Will be Removed Permanently",curr);
+			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' will be removed permanently",curr);
 			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) return 2;
 			int confstatus = conf(promptbuff);
 			if (confstatus != 0) continue;
@@ -44,18 +48,21 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return 0;
 	}
 
-	else if (strcmp("-clr",arg) == 0 ) {
+	else if (strcmp("-clr",arg) == 0 )
+	{
 		const char *dirs[] = {syspaths->trashPath , syspaths->metaPath};
-		int confstatus = conf("Are You Sure? All Trash Content Will be Removed");
+		int confstatus = conf("Are You Sure? all trash content will be removed");
 		if (confstatus != 0) return (confstatus == 1) ? 0 : 2;
-		for (int i = 0; i < 2; i++ ) {
+		for (int i = 0; i < 2; i++ )
+		{
 			const char *cd = dirs[i];
 			if(clrdir(cd)) return 2;
 		}
 		return 0;
 	}
 
-	else if (strcmp("-ls",arg) == 0 ) {
+	else if (strcmp("-ls",arg) == 0 )
+	{
 		if (viewDir(syspaths->trashPath)) return 2;
 		return 0;
 	}

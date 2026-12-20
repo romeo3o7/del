@@ -8,7 +8,8 @@
 static int isValidobj(const char *path)
 {
 	struct stat buff;
-	if (lstat(path,&buff) == -1) {
+	if (lstat(path,&buff) == -1)
+	{
 		if (errno == ENOENT || errno == ENOTDIR) return 0;
 		return -1;
 	}
@@ -18,11 +19,13 @@ static int isValidobj(const char *path)
 int objtype(const char *path)
 {
 	struct stat st;
-	if (lstat(path,&st) == -1) {
-		fprintf(stderr,"del: object '%s' stat falied -> %s\n", path, strerror(errno));
+	if (lstat(path,&st) == -1)
+	{
+		fprintf(stderr,"del: object '%s' stat falied: %s\n", path, strerror(errno));
 		return -1;
 	}
-	switch (st.st_mode & S_IFMT) {
+	switch (st.st_mode & S_IFMT)
+	{
 		 case S_IFDIR:
 			 return 1;
 		 case S_IFBLK:
