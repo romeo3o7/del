@@ -2,6 +2,7 @@
 #define STRUCTURE_H
 
 #include <linux/limits.h>
+#define setANDcontinue(val) { status = (val); continue; }
 
 typedef struct {
     char objname	[NAME_MAX];

@@ -1,4 +1,3 @@
-#define setANDcontinue(val) { status = (val); continue; }
 #include <linux/limits.h>
 #include <stdlib.h>
 #include <errno.h>

@@ -43,7 +43,7 @@ int objtype(const char *path)
 
 int viewDir(char *path)
 {
-	char *argument[] = {"ls", "--color", path};
+	char *argument[] = {"ls", "-A" , "--color=auto", path, NULL};
 	if (task("/usr/bin/ls",argument) == -1) return 1;
 	return 0;
 }

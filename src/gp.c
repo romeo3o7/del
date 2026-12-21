@@ -9,12 +9,12 @@ void usage(void)
 	char msg[] =
 		"del [object] (to delete an object)\n"
 		"del -- (to disable flags)\n"
-		"\tdel [flag]\n"
-		"\t-ls\t\tView Trash content\n"
-		"\t-clr\t\tClear Trash content\n"
-		"\t-fr\t\tpermanently remove an object\n"
-		"\t-R\t\trestore an object (the object exact Trash name\n";
-	write(1,msg,sizeof(msg));
+		"del [flag]\n"
+		"   -ls\t\tView Trash content\n"
+		"   -clr\t\tClear Trash content\n"
+		"   -fr\t\tpermanently remove an object\n"
+		"   -R\t\trestore an object (the object exact Trash name\n";
+	write(1,msg,sizeof(msg) - 1);
 }
 
 int conf(const char *prompt)

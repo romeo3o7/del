@@ -16,11 +16,13 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 	index++;
 	if (strcmp("-R",arg) == 0 )
 	{
-		if (args[index] == NULL) {
+		if (args[index] == NULL)
+		{
 			fprintf(stderr,"del: specify an object to restore\n");
 			return 2;
 		}
-		while(args[index]) {
+		while(args[index])
+		{
 			if (rstObj(syspaths,args[index++])) return 2;
 		}
 		return 0;
@@ -28,6 +30,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 
 	else if (strcmp("-fr",arg) == 0)
 	{
+		int status = 0;
 		if (args[index] == NULL)
 		{
 			fprintf(stderr,"del: specify an object to remove\n");
@@ -37,15 +40,15 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		while(args[index] != NULL)
 		{
 			char *curr = args[index++];
-			if (processPath(curr,syspaths,obj)) return 2;
+			if (processPath(curr,syspaths,obj)) setANDcontinue(2)
 			char promptbuff [512];
 			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' will be removed permanently",curr);
-			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) return 2;
+			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) setANDcontinue(2)
 			int confstatus = conf(promptbuff);
 			if (confstatus != 0) continue;
-			if (rmobj(obj->objpath)) return 2;
+			if (rmobj(obj->objpath)) setANDcontinue(2)
 		}
-		return 0;
+		return status;
 	}
 
 	else if (strcmp("-clr",arg) == 0 )

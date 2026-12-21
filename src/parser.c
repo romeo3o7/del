@@ -71,14 +71,25 @@ static int constructPath(Stack *stack, char *dest, size_t destsize)
 	return 0;
 }
 
-static int realpath_butBetter(char *path, char *dest, size_t destsize)
+static int realpath_butBetter(const char *path, char *dest, size_t destsize)
 {
 	char cwd[PATH_MAX];
-	if (getcwd(cwd,sizeof(cwd)) == NULL) return 1;
-	char *paths[2] = {cwd,path};
+	char inPath[PATH_MAX];
+	if (path[0] == '\0' || strlen(path) >= sizeof(inPath))
+	{
+		fprintf(stderr,"path's size can't be resolved\n");
+		return 1;
+	}
+	if (strcpy(inPath, path) == NULL) return 1;
+	if (getcwd(cwd,sizeof(cwd)) == NULL)
+	{
+		fprintf(stderr,"failed to get CWD\n");
+		return 1;
+	}
+	char *paths[2] = {cwd,inPath};
 	Stack stack = {0};
 	stack.top = -1;
-	int abs = path[0] == '/';
+	int abs = inPath[0] == '/';
 	if (toknizer(&stack,paths,abs)) return 1;
 	if (constructPath(&stack,dest,destsize)) return 1;
 	return 0;
@@ -123,7 +134,7 @@ int processPath(char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
 {
 	if (realpath_butBetter(suppliedPath, obj->objpath, sizeof(obj->objpath)))
 	{
-		printf("del: Failed to locate '%s': %s\n",suppliedPath,strerror(errno));
+		printf("del: Failed to locate '%s': ",suppliedPath);
 		return 1;
 	}
 	if (ishomepath(syspaths->homePath,obj->objpath)  ||
