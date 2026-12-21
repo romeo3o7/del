@@ -51,7 +51,7 @@ int moveTo(char *oldpath, char *newpath)
 int rmobj(const char *obj)
 {
 	int objstat = objtype(obj);
-	if ( objstat == -1 ) return 1;
+	if ( objstat < 0 ) return 1;
 	if (objstat)
 	{
 		if (clrdir(obj)) return 1;
@@ -92,7 +92,7 @@ int clrdir(const char *path)
 			return 1;
 		}
 		int typestatus = objtype(fullPath);
-		if (typestatus == -1)
+		if (typestatus < 0)
 		{
 			closedir(dir);
 			return 1;

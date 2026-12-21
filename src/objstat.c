@@ -37,7 +37,7 @@ int objtype(const char *path)
 			 return 0;
 		 default:
 			 fprintf(stderr,"del: type unsupported\n");
-			 return -1;
+			 return -2;
 	 }
 }
 

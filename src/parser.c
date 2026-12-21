@@ -1,7 +1,6 @@
 #include <string.h>
 #include <linux/limits.h>
 #include <unistd.h>
-#include <errno.h>
 #include <stdio.h>
 #include "include/parser.h"
 #include "include/structure.h"
@@ -130,7 +129,7 @@ static int ishomepath(const char *home, const char *path)
 	return strncmp(home,path,homelen);
 }
 
-int processPath(char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
+int processPath(const char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
 {
 	if (realpath_butBetter(suppliedPath, obj->objpath, sizeof(obj->objpath)))
 	{

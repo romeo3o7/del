@@ -1,10 +1,13 @@
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <sys/stat.h>
+#include <errno.h>
 #include <stdio.h>
 #include <linux/limits.h>
 #include "include/gp.h"
 #include "include/path.h"
+#include "include/objstat.h"
 
 static int traildash(char *s, size_t strlen, size_t buffsize)
 {
@@ -26,10 +29,33 @@ static int traildash(char *s, size_t strlen, size_t buffsize)
 	return 1;
 }
 
+static int envpathsan(const char *path)
+{
+	if (path[0] != '/') return 1;
+	int objstat = objtype(path);
+	if (objstat == -2 || objstat == 0)
+	{
+		fprintf(stderr,"del: ENV path '%s' is not a dirctory\n", path);
+		return 1;
+	}
+	if (objstat == -1)
+	{
+
+		fprintf(stderr,"del: failed to locate env variable '%s': %s\n", path, strerror(errno));
+		return 1;
+		//if (mkdir(path,0700) == -1)
+		//{
+		//	fprintf(stderr,"del: failed to create '%s': %s\n", path, strerror(errno));
+		//	return 1;
+		//}
+	}
+	return 0;
+}
+
 int getsyspaths(SystemPaths *syspaths)
 {
 	char *envhome = getenv("HOME");
-	if (!envhome || envhome[0] == '\0' )
+	if (!envhome || envhome[0] == '\0' || envpathsan(envhome))
 	{
 		fprintf(stderr,"del: User home directory not defined\n");
 		return 1;
@@ -66,21 +92,17 @@ int getsyspaths(SystemPaths *syspaths)
 		}
 	}
 
-	if (catStrings(syspaths->trashPath,sizeof(syspaths->trashPath),dataPath,"Trash/files/")) return 1;
-
-	if (access(syspaths->trashPath , F_OK) < 0 )
+	if
+	(
+		catStrings(syspaths->trashPath,sizeof(syspaths->trashPath),dataPath,"Trash/files/") ||
+	    catStrings(syspaths->metaPath,sizeof(syspaths->metaPath),dataPath,"Trash/info/")    ||
+	    envpathsan(syspaths->trashPath)                                                     ||
+		envpathsan(syspaths->metaPath)
+	)
 	{
-		fprintf(stderr,"del: Trash directory not found\n");
 		return 1;
 	}
 
-	if (catStrings(syspaths->metaPath,sizeof(syspaths->metaPath),dataPath,"Trash/info/")) return 1;
-
-	if (access(syspaths->metaPath , F_OK) < 0 )
-	{
-		fprintf(stderr,"del: Meta directory not found\n");
-		return 1;
-	}
 	return 0;
 }
 
