@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include <fcntl.h>
+#include <libgen.h>
 #include <linux/openat2.h>
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -10,6 +11,7 @@
 #include <dirent.h>
 
 #define FAILED_CONTINUE { status = 1; continue; }
+#define FAILED_EXIT { status = 1; goto clean; }
 
 struct linux_dirent64 {
     unsigned long long d_ino;
@@ -84,7 +86,6 @@ int deldir(int pdfd)
 			if (et < 0) FAILED_CONTINUE;
 			if (et == 0)
 			{
-				printf("%s is a regular file\n", name);
 				if (unlinkat(pdfd, name, 0) == -1)
 				{
 					fprintf(stderr,"unlink: %s\n", strerror(errno));
@@ -118,33 +119,52 @@ int deldir(int pdfd)
 
 int rmobj(const char *obj)
 {
-	int status = 0;
-	struct stat sb;
-	if (lstat(obj, &sb) == -1)
+	size_t len = strlen(obj);
+	if (len >= PATH_MAX)
 	{
-		fprintf(stderr,"fstatat: %s\n", strerror(errno));
+		fprintf(stderr, "Input too large\n");
 		return 1;
 	}
-	if (S_ISDIR(sb.st_mode))
+
+	char pdir[PATH_MAX], entry[PATH_MAX];
+	strcpy(pdir, obj); strcpy(entry, obj);
+
+	char *dirn = dirname(pdir);
+	int fd = opendirNOlink(AT_FDCWD, dirn);
+	if (fd < 0) return 1;
+
+	int status = 0;
+
+	char *base = basename(entry);
+	if (strcmp(base, ".")  == 0 ||
+		strcmp(base, "..") == 0 ||
+		strcmp(base, "/") == 0) FAILED_EXIT;
+
+	int typestatus = enttype(fd,base);
+	if (typestatus < 0) FAILED_EXIT;
+
+	if (typestatus)
 	{
-		int fd = opendirNOlink(AT_FDCWD, obj);
-		if (fd < 0) return 1;
-		status = deldir(fd);
-		if (unlinkat(AT_FDCWD, obj, AT_REMOVEDIR) == -1)
+		int cfd = opendirNOlink(fd, base);
+		if (cfd < 0) FAILED_EXIT;
+		status = deldir(cfd);
+		if (unlinkat(fd, base, AT_REMOVEDIR) == -1)
 		{
 			fprintf(stderr, "unlinkat: %s\n", strerror(errno));
 			status = 1;
 		}
-		close(fd);
+		close(cfd);
 	}
 	else
 	{
-		if (unlink(obj) == -1)
+		if (unlinkat(fd, base, 0) == -1)
 		{
-			fprintf(stderr, "unlinkat: %s\n", strerror(errno));
+			fprintf(stderr,"unlink: %s\n", strerror(errno));
 			status = 1;
 		}
 	}
+clean:
+	close(fd);
 	return status;
 }
 
