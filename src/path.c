@@ -22,13 +22,13 @@ static int getfdpath(int fd, char *dest, size_t destsize)
 
 	if (br == -1)
 	{
-	    perror("readlink");
+	    fprintf(stderr, "del: obtaining path from fd: %s\n", strerror(errno));
 	    return 1;
 	}
 
 	if ((size_t)br == destsize)
 	{
-	    fprintf(stderr, "Parent pathname too long\n");
+	    fprintf(stderr, "del: obtaining path from fd: Parent pathname too long\n");
 	    return 1;
 	}
 	dest[br] = '\0';
@@ -40,7 +40,7 @@ static int getobjtype(ObjectAttr *obj)
 	struct stat sb;
 	if (fstatat(obj->pfd, obj->objname, &sb, AT_SYMLINK_NOFOLLOW) == -1)
 	{
-		fprintf(stderr,"fstatat: %s\n", strerror(errno));
+		fprintf(stderr,"del: object '%s' stat: %s\n", obj->objname,strerror(errno));
 		return 1;
 	}
 	switch (sb.st_mode & S_IFMT)
@@ -57,8 +57,31 @@ static int getobjtype(ObjectAttr *obj)
 		 obj->objtype = 0;
 		 break;
 	 default:
-		 return 1;
+		fprintf(stderr,"del: fstatat: object '%s' type unknown \n", obj->objname);
 	 }
+	return 0;
+}
+
+int mybasename(const char *path, char *dest, size_t destsize)
+{
+	char basebuff[PATH_MAX];
+	strcpy(basebuff,path);
+
+	char *base = basename(basebuff);
+	if (strlen(base) >= destsize)
+	{
+	    fprintf(stderr, "del: basename path: Filename too long\n");
+	    return 1;
+	}
+	strcpy(dest, base);
+
+	if (strcmp(dest, ".")  == 0 ||
+		strcmp(dest, "..") == 0 ||
+		strcmp(dest, "/")  == 0)
+	{
+		fprintf(stderr,"deL: paths such as '.' or '..' or '/' are rejected\n");
+		return 1;
+	}
 	return 0;
 }
 
@@ -66,23 +89,8 @@ int processPath(const char *path, ObjectAttr *obj)
 {
 	obj->pfd = -1;
 	if (path[0] == '\0' || strlen(path) >= PATH_MAX) return 1;
-	char basebuff[PATH_MAX];
-	strcpy(basebuff,path);
 
-	char *base = basename(basebuff);
-	if (strlen(base) > NAME_MAX)
-	{
-	    fprintf(stderr, "Filename too long\n");
-	    return 1;
-	}
-	strcpy(obj->objname, base);
-
-	if (strcmp(obj->objname, ".")  == 0 ||
-		strcmp(obj->objname, "..") == 0 ||
-		strcmp(obj->objname, "/")  == 0)
-	{
-		return 1;
-	}
+	if (mybasename(path, obj->objname,sizeof(obj->objname))) return 1;
 
 	char dirbuff[PATH_MAX];
 
@@ -99,7 +107,7 @@ int processPath(const char *path, ObjectAttr *obj)
 	obj->pfd = (int)syscall(SYS_openat2, AT_FDCWD, dir, &how, sizeof(how));
 	if (obj->pfd < 0)
 	{
-		perror("open");
+		fprintf(stderr,"deL: processing path: openat2: %s\n" , strerror(errno));
 		return 1;
 	}
 
@@ -115,7 +123,8 @@ int processPath(const char *path, ObjectAttr *obj)
 		return 1;
 	}
 
-	snprintf(obj->objpath,sizeof(obj->objpath), "%s/%s", parent, obj->objname);
+	int snpstatus = snprintf(obj->objpath,sizeof(obj->objpath), "%s/%s", parent, obj->objname);
+	if (snpstatus < 0 || (size_t)snpstatus >= sizeof(obj->objpath)) return 1;
 
 	return 0;
 }
