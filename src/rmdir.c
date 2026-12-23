@@ -45,7 +45,7 @@ int enttype(int dfd, const char *filename)
 	 }
 }
 
-int opendirNOlink(int pfd, const char *dirpath)
+int opencdir_noLink(int pfd, const char *dirpath)
 {
 	struct open_how how = {
 	    .flags   = O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
@@ -94,7 +94,7 @@ int deldir(int pdfd)
 			}
 			else
 			{
-				int cdfd = opendirNOlink(pdfd, name);
+				int cdfd = opencdir_noLink(pdfd, name);
 				if (cdfd < 0)
 				{
 				    status = 1;
@@ -130,7 +130,7 @@ int rmobj(const char *obj)
 	strcpy(pdir, obj); strcpy(entry, obj);
 
 	char *dirn = dirname(pdir);
-	int fd = opendirNOlink(AT_FDCWD, dirn);
+	int fd = opencdir_noLink(AT_FDCWD, dirn);
 	if (fd < 0) return 1;
 
 	int status = 0;
@@ -138,22 +138,22 @@ int rmobj(const char *obj)
 	char *base = basename(entry);
 	if (strcmp(base, ".")  == 0 ||
 		strcmp(base, "..") == 0 ||
-		strcmp(base, "/") == 0) FAILED_EXIT;
+		strcmp(base, "/")  == 0) FAILED_EXIT;
 
 	int typestatus = enttype(fd,base);
 	if (typestatus < 0) FAILED_EXIT;
 
 	if (typestatus)
 	{
-		int cfd = opendirNOlink(fd, base);
+		int cfd = opencdir_noLink(fd, base);
 		if (cfd < 0) FAILED_EXIT;
-		status = deldir(cfd);
+		if (deldir(cfd)) FAILED_EXIT;
+		close(cfd);
 		if (unlinkat(fd, base, AT_REMOVEDIR) == -1)
 		{
 			fprintf(stderr, "unlinkat: %s\n", strerror(errno));
 			status = 1;
 		}
-		close(cfd);
 	}
 	else
 	{
