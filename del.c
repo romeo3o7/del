@@ -79,6 +79,7 @@ int main(int argc, char *argv[]) {
 			}
 			FAILED_CONTINUE
 		}
+		close(obj.pfd);
 	}
 	close(obj.pfd);
 	return status;

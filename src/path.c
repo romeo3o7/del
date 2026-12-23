@@ -64,6 +64,7 @@ static int getobjtype(ObjectAttr *obj)
 
 int processPath(const char *path, ObjectAttr *obj)
 {
+	obj->pfd = -1;
 	if (path[0] == '\0' || strlen(path) >= PATH_MAX) return 1;
 	char basebuff[PATH_MAX];
 	strcpy(basebuff,path);

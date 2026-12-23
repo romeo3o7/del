@@ -10,7 +10,7 @@
 #include "include/path.h"
 #include "include/rmdir.h"
 
-#define FAILED_CONTINUE { status = 1; continue; }
+#define REMOVE_FAILED_CONTINUE { status = 1; close(obj->pfd); continue; }
 
 // 0 succesful flag, 1 to disable flags, 2 flag failed or not found
 int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
@@ -46,15 +46,15 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		while(args[index] != NULL)
 		{
 			char *curr = args[index++];
-			if (processPath(curr, obj)) FAILED_CONTINUE
+			if (processPath(curr, obj)) REMOVE_FAILED_CONTINUE
 			char promptbuff [512];
 			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' will be removed permanently",curr);
-			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) FAILED_CONTINUE
+			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) REMOVE_FAILED_CONTINUE
 			int confstatus = conf(promptbuff);
 			if (confstatus != 0) continue;
-			if (rmobj(obj)) FAILED_CONTINUE
+			if (rmobj(obj)) REMOVE_FAILED_CONTINUE
 		}
-		return status ? 1 : 0;
+		return status ? 2 : 0;
 	}
 
 	else if (strcmp("-clr",arg) == 0 )
@@ -69,11 +69,11 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 			if (fd < 0)
 			{
 				perror("open");
+				return 2;
 			}
 			int delstatus = deldir(fd);
 			close(fd);
 			if (delstatus) return 2;
-
 		}
 		return 0;
 	}
