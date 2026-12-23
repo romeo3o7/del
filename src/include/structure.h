@@ -2,15 +2,23 @@
 #define STRUCTURE_H
 
 #include <linux/limits.h>
-#define setANDcontinue(val) { status = (val); continue; }
 
-typedef struct {
-    char objname	[NAME_MAX];
-    char objpath    [PATH_MAX];
+//typedef struct {
+//    char objname	[NAME_MAX];
+//    char objpath    [PATH_MAX];
+//	char objtshpath [PATH_MAX];
+//	char objmdpath  [PATH_MAX];
+//} ObjectAttr;
+
+typedef struct
+{
+	int pfd;
+	int objtype;
+	char objname    [NAME_MAX];
+	char objpath    [PATH_MAX];
 	char objtshpath [PATH_MAX];
 	char objmdpath  [PATH_MAX];
 } ObjectAttr;
-
 
 typedef struct  {
 	char trashPath [PATH_MAX];

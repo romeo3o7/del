@@ -10,6 +10,8 @@
 #include <errno.h>
 #include <dirent.h>
 
+#include "include/rmdir.h"
+
 #define FAILED_CONTINUE { status = 1; continue; }
 #define FAILED_EXIT { status = 1; goto clean; }
 
@@ -21,7 +23,7 @@ struct linux_dirent64 {
     char               d_name[];
 };
 
-int enttype(int dfd, const char *filename)
+static int enttype(int dfd, const char *filename)
 {
 	struct stat sb;
 	if (fstatat(dfd, filename, &sb, AT_SYMLINK_NOFOLLOW) == -1)
@@ -45,13 +47,13 @@ int enttype(int dfd, const char *filename)
 	 }
 }
 
-int opencdir_noLink(int pfd, const char *dirpath)
+static int opencdir_noLink(int pfd, const char *dirpath)
 {
 	struct open_how how = {
 	    .flags   = O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
 	    .resolve = RESOLVE_NO_SYMLINKS,
 	};
-	int fd = syscall(SYS_openat2, pfd, dirpath, &how, sizeof(how));
+	int fd = (int)syscall(SYS_openat2, pfd, dirpath, &how, sizeof(how));
 	if (fd < 0)
 	{
 		fprintf(stderr,"openat2 syscall: %s\n", strerror(errno));
@@ -64,7 +66,7 @@ int deldir(int pdfd)
 {
 	int status = 0;
 	struct linux_dirent64 *ent = {0};
-	char buf[1024];
+	_Alignas(struct linux_dirent64) char buf[1024];
 	ssize_t nread;
 	for (;;)
 	{
@@ -78,18 +80,18 @@ int deldir(int pdfd)
 
 		for (ssize_t offset = 0; offset < nread; offset += ent->d_reclen)
 		{
-			ent = (struct linux_dirent64 *)(buf + offset);
+			ent = (struct linux_dirent64 *)(void *)(buf + offset);
 			char *name = ent->d_name;
 			if (strcmp(name,".") == 0 || strcmp(name,"..") == 0) continue;
 
 			int et = enttype(pdfd, name);
-			if (et < 0) FAILED_CONTINUE;
+			if (et < 0) FAILED_CONTINUE
 			if (et == 0)
 			{
 				if (unlinkat(pdfd, name, 0) == -1)
 				{
 					fprintf(stderr,"unlink: %s\n", strerror(errno));
-					FAILED_CONTINUE;
+					FAILED_CONTINUE
 				}
 			}
 			else
@@ -104,12 +106,12 @@ int deldir(int pdfd)
 				int delstatus = deldir(cdfd);
 				close(cdfd);
 
-				if (delstatus) FAILED_CONTINUE;
+				if (delstatus) FAILED_CONTINUE
 
 				if (unlinkat(pdfd, name, AT_REMOVEDIR) == -1)
 				{
 				    fprintf(stderr, "unlinkat: %s\n", strerror(errno));
-					FAILED_CONTINUE;
+					FAILED_CONTINUE
 				}
 			}
 		}
@@ -117,39 +119,20 @@ int deldir(int pdfd)
 	return status;
 }
 
-int rmobj(const char *obj)
+int rmobj(ObjectAttr *obj)
 {
-	size_t len = strlen(obj);
-	if (len >= PATH_MAX)
-	{
-		fprintf(stderr, "Input too large\n");
-		return 1;
-	}
-
-	char pdir[PATH_MAX], entry[PATH_MAX];
-	strcpy(pdir, obj); strcpy(entry, obj);
-
-	char *dirn = dirname(pdir);
-	int fd = opencdir_noLink(AT_FDCWD, dirn);
-	if (fd < 0) return 1;
-
 	int status = 0;
 
-	char *base = basename(entry);
-	if (strcmp(base, ".")  == 0 ||
-		strcmp(base, "..") == 0 ||
-		strcmp(base, "/")  == 0) FAILED_EXIT;
-
-	int typestatus = enttype(fd,base);
-	if (typestatus < 0) FAILED_EXIT;
-
-	if (typestatus)
+	if (obj->objtype)
 	{
-		int cfd = opencdir_noLink(fd, base);
-		if (cfd < 0) FAILED_EXIT;
-		if (deldir(cfd)) FAILED_EXIT;
+		int cfd = opencdir_noLink(obj->pfd, obj->objname);
+		if (cfd < 0) FAILED_EXIT
+
+		int delstatus = deldir(cfd);
 		close(cfd);
-		if (unlinkat(fd, base, AT_REMOVEDIR) == -1)
+		if (delstatus) FAILED_EXIT
+
+		if (unlinkat(obj->pfd, obj->objname, AT_REMOVEDIR) == -1)
 		{
 			fprintf(stderr, "unlinkat: %s\n", strerror(errno));
 			status = 1;
@@ -157,14 +140,13 @@ int rmobj(const char *obj)
 	}
 	else
 	{
-		if (unlinkat(fd, base, 0) == -1)
+		if (unlinkat(obj->pfd, obj->objname, 0) == -1)
 		{
 			fprintf(stderr,"unlink: %s\n", strerror(errno));
 			status = 1;
 		}
 	}
 clean:
-	close(fd);
 	return status;
 }
 

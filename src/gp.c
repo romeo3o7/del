@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include <ctype.h>
 #include <stdio.h>
+
 #include "include/gp.h"
 
 void usage(void)

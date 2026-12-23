@@ -5,8 +5,9 @@
 #include <errno.h>
 #include <stdio.h>
 #include <linux/limits.h>
+
 #include "include/gp.h"
-#include "include/path.h"
+#include "include/syspath.h"
 #include "include/objstat.h"
 
 static int traildash(char *s, size_t strlen, size_t buffsize)
