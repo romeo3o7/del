@@ -1,10 +1,16 @@
 #include <string.h>
 #include <stdio.h>
+#include <fcntl.h>
+#include <unistd.h>
+
 #include "include/flg.h"
 #include "include/gp.h"
 #include "include/objmorph.h"
 #include "include/objstat.h"
-#include "include/parser.h"
+#include "include/path.h"
+#include "include/rmdir.h"
+
+#define FAILED_CONTINUE { status = 1; continue; }
 
 // 0 succesful flag, 1 to disable flags, 2 flag failed or not found
 int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
@@ -40,15 +46,15 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		while(args[index] != NULL)
 		{
 			char *curr = args[index++];
-			if (processPath(curr,syspaths,obj)) setANDcontinue(2)
+			if (processPath(curr, obj)) FAILED_CONTINUE
 			char promptbuff [512];
 			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' will be removed permanently",curr);
-			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) setANDcontinue(2)
+			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) FAILED_CONTINUE
 			int confstatus = conf(promptbuff);
 			if (confstatus != 0) continue;
-			if (rmobj(obj->objpath)) setANDcontinue(2)
+			if (rmobj(obj)) FAILED_CONTINUE
 		}
-		return status;
+		return status ? 1 : 0;
 	}
 
 	else if (strcmp("-clr",arg) == 0 )
@@ -59,7 +65,15 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		for (int i = 0; i < 2; i++ )
 		{
 			const char *cd = dirs[i];
-			if(clrdir(cd)) return 2;
+			int fd = open(cd, O_RDONLY | O_DIRECTORY);
+			if (fd < 0)
+			{
+				perror("open");
+			}
+			int delstatus = deldir(fd);
+			close(fd);
+			if (delstatus) return 2;
+
 		}
 		return 0;
 	}

@@ -2,5 +2,6 @@
 #define PATH_H
 #include "structure.h"
 #include <stddef.h>
-int getsyspaths(SystemPaths *syspaths);
+int processPath(const char *path, ObjectAttr *obj);
 #endif
+

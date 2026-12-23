@@ -1,8 +1,9 @@
+#include <dirent.h>
+#include <errno.h>
 #include <string.h>
-#include <linux/limits.h>
 #include <unistd.h>
 #include <stdio.h>
-#include "include/parser.h"
+
 #include "include/structure.h"
 
 // path max = 4096 - 1 for '/' - 1 for \0 = 4094 / 2 = 2047
@@ -94,26 +95,6 @@ static int realpath_butBetter(const char *path, char *dest, size_t destsize)
 	return 0;
 }
 
-int mybaseName(char *dest, size_t destSize, const char *arg)
-{
-    size_t len = strlen(arg);
-    if (len == 0) return 1;
-    size_t right = len - 1;
-	// start from the end, if '/' trim
-    while (right > 0 && arg[right] == '/') right--;
-	if (arg[right] == '/' && right == 0) return 1;
-
-    size_t left = right;
-	// start where right stopped, trim out '/' prefix
-    while (left > 0 && arg[left - 1] != '/') left--;
-	// how much to copy
-    size_t delta = right - left + 1;
-	if (delta >= destSize - sizeof(".100.trashinfo")) return 1;
-    memcpy(dest, arg + left, delta);
-    dest[delta] = '\0';
-    return 0;
-}
-
 static int istrashpath(const char *trash, const char *path)
 {
 	// refuse
@@ -149,4 +130,82 @@ int processPath(const char *suppliedPath,SystemPaths *syspaths,ObjectAttr *obj )
 		return 1;
 	}
 	return 0;
+}
+int rmobj(const char *obj)
+{
+	int objstat = objtype(obj);
+	if ( objstat < 0 ) return 1;
+	if (objstat)
+	{
+		if (deldir(obj)) return 1;
+		if (rmdir(obj) == -1) {
+			fprintf(stderr,"del: failed to remove dir %s: %s\n" , obj, strerror(errno));
+			return 1;
+		}
+	}
+	else
+	{
+		if ( unlink(obj) == -1)
+		{
+			fprintf(stderr,"del: unlinking failed: %s\n",strerror(errno));
+			return 1;
+		}
+	}
+	return 0;
+}
+
+int clrdir(const char *path)
+{
+	int status = 0;
+	DIR *dir = opendir(path);
+    if (!dir)
+	{
+		fprintf(stderr,"del: failed to open dir %s: %s\n" , path , strerror(errno));
+		return 1;
+	}
+    struct dirent *ent;
+	while ((ent = readdir(dir)) != NULL)
+	{
+		if(strcmp(ent->d_name,".") == 0 || strcmp(ent->d_name,"..") == 0) continue;
+		char fullPath[PATH_MAX];
+		int pathstat = snprintf(fullPath,sizeof(fullPath),"%s/%s" , path , ent->d_name);
+		if (pathstat < 0 || (size_t)pathstat >= sizeof(fullPath))
+		{
+			closedir(dir);
+			return 1;
+		}
+		int typestatus = objtype(fullPath);
+		if (typestatus < 0)
+		{
+			closedir(dir);
+			return 1;
+		}
+		if (typestatus == 1)
+		{
+			if (clrdir(fullPath) != 0)
+			{
+				status = 1;
+				continue;
+			}
+			if (rmdir(fullPath) == -1)
+			{
+				fprintf(stderr,"del: remove dir '%s' failed: %s\n" , fullPath, strerror(errno));
+				closedir(dir);
+				return 1;
+			}
+
+		}
+		else
+		{
+			if (unlink(fullPath) == -1)
+			{
+				fprintf(stderr,"del: remove file '%s' failed: %s\n" , fullPath, strerror(errno));
+				closedir(dir);
+				return 1;
+			}
+		}
+	}
+
+	closedir(dir);
+	return status;
 }

@@ -10,14 +10,10 @@
 #include <sys/stat.h>
 #include <errno.h>
 
-typedef struct
-{
-	int pfd;
-	int objtype;
-	char objname[NAME_MAX];
-} objattr;
+#include "include/structure.h"
+#include "include/path.h"
 
-int getfdpath(int fd, char *dest, size_t destsize)
+static int getfdpath(int fd, char *dest, size_t destsize)
 {
 	char buff[32];
 	snprintf(buff, sizeof(buff) , "/proc/self/fd/%d", fd);
@@ -39,7 +35,7 @@ int getfdpath(int fd, char *dest, size_t destsize)
 	return 0;
 }
 
-int getobjtype(objattr *obj)
+static int getobjtype(ObjectAttr *obj)
 {
 	struct stat sb;
 	if (fstatat(obj->pfd, obj->objname, &sb, AT_SYMLINK_NOFOLLOW) == -1)
@@ -66,9 +62,26 @@ int getobjtype(objattr *obj)
 	return 0;
 }
 
-int processPath(const char *path)
+int processPath(const char *path, ObjectAttr *obj)
 {
-	if (path[1] == '\0' || strlen(path) >= PATH_MAX) return 1;
+	if (path[0] == '\0' || strlen(path) >= PATH_MAX) return 1;
+	char basebuff[PATH_MAX];
+	strcpy(basebuff,path);
+
+	char *base = basename(basebuff);
+	if (strlen(base) > NAME_MAX)
+	{
+	    fprintf(stderr, "Filename too long\n");
+	    return 1;
+	}
+	strcpy(obj->objname, base);
+
+	if (strcmp(obj->objname, ".")  == 0 ||
+		strcmp(obj->objname, "..") == 0 ||
+		strcmp(obj->objname, "/")  == 0)
+	{
+		return 1;
+	}
 
 	char dirbuff[PATH_MAX];
 
@@ -77,29 +90,31 @@ int processPath(const char *path)
 
 	if (dir == NULL) return 1;
 
-	objattr obj = {0};
 	struct open_how how =
 	{
 	    .flags   = O_PATH | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
 	    .resolve = RESOLVE_NO_SYMLINKS,
 	};
-	obj.pfd = syscall(SYS_openat2, AT_FDCWD, dir, &how, sizeof(how));
-	if (obj.pfd < 0)
+	obj->pfd = (int)syscall(SYS_openat2, AT_FDCWD, dir, &how, sizeof(how));
+	if (obj->pfd < 0)
 	{
 		perror("open");
 		return 1;
 	}
 
-	char basebuff[PATH_MAX];
-	strcpy(basebuff,path);
-	char *base = basename(basebuff);
-	if (strlen(base) > NAME_MAX)
+	if (getobjtype(obj))
 	{
-	    fprintf(stderr, "Filename too long\n");
-	    return 1;
+		close(obj->pfd);
+		return 1;
 	}
-	strcpy(obj.objname, base);
-	if (getobjtype(&obj)) return 1;
+	char parent[PATH_MAX];
+	if (getfdpath(obj->pfd, parent, sizeof(parent)))
+	{
+		close(obj->pfd);
+		return 1;
+	}
+
+	snprintf(obj->objpath,sizeof(obj->objpath), "%s/%s", parent, obj->objname);
 
 	return 0;
 }
