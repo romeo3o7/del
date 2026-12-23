@@ -7,10 +7,13 @@
 #include <linux/limits.h>
 #include <libgen.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <errno.h>
 
 typedef struct
 {
 	int pfd;
+	int objtype;
 	char objname[NAME_MAX];
 } objattr;
 
@@ -33,6 +36,33 @@ int getfdpath(int fd, char *dest, size_t destsize)
 	    return 1;
 	}
 	dest[br] = '\0';
+	return 0;
+}
+
+int getobjtype(objattr *obj)
+{
+	struct stat sb;
+	if (fstatat(obj->pfd, obj->objname, &sb, AT_SYMLINK_NOFOLLOW) == -1)
+	{
+		fprintf(stderr,"fstatat: %s\n", strerror(errno));
+		return 1;
+	}
+	switch (sb.st_mode & S_IFMT)
+	{
+	 case S_IFDIR:
+		 obj->objtype = 1;
+		 break;
+	 case S_IFBLK:
+	 case S_IFCHR:
+	 case S_IFIFO:
+	 case S_IFLNK:
+	 case S_IFREG:
+	 case S_IFSOCK:
+		 obj->objtype = 0;
+		 break;
+	 default:
+		 return 1;
+	 }
 	return 0;
 }
 
@@ -69,6 +99,7 @@ int processPath(const char *path)
 	    return 1;
 	}
 	strcpy(obj.objname, base);
+	if (getobjtype(&obj)) return 1;
 
 	return 0;
 }
