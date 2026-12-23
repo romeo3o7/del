@@ -11,9 +11,30 @@
 typedef struct
 {
 	int pfd;
-	char pPath[PATH_MAX];
 	char objname[NAME_MAX];
 } objattr;
+
+int getfdpath(int fd, char *dest, size_t destsize)
+{
+	char buff[32];
+	snprintf(buff, sizeof(buff) , "/proc/self/fd/%d", fd);
+
+	ssize_t br = readlink(buff, dest, destsize);
+
+	if (br == -1)
+	{
+	    perror("readlink");
+	    return 1;
+	}
+
+	if ((size_t)br == destsize)
+	{
+	    fprintf(stderr, "Parent pathname too long\n");
+	    return 1;
+	}
+	dest[br] = '\0';
+	return 0;
+}
 
 int processPath(const char *path)
 {
@@ -38,26 +59,6 @@ int processPath(const char *path)
 		perror("open");
 		return 1;
 	}
-
-	char buff[32];
-	snprintf(buff, sizeof(buff) , "/proc/self/fd/%d", obj.pfd);
-
-	ssize_t br = readlink(buff, obj.pPath, sizeof(obj.pPath));
-
-	if (br == -1)
-	{
-	    perror("readlink");
-	    return 1;
-	}
-
-	if ((size_t)br == sizeof(obj.pPath))
-	{
-	    fprintf(stderr, "Parent pathname too long\n");
-	    return 1;
-	}
-	obj.pPath[br] = '\0';
-
-	close(obj.pfd);
 
 	char basebuff[PATH_MAX];
 	strcpy(basebuff,path);
