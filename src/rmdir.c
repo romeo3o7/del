@@ -13,7 +13,6 @@
 #include "include/rmdir.h"
 
 #define FAILED_CONTINUE { status = 1; continue; }
-#define FAILED_EXIT { status = 1; goto clean; }
 
 struct linux_dirent64 {
     unsigned long long d_ino;
@@ -56,7 +55,7 @@ static int opencdir_noLink(int pfd, const char *dirpath)
 	int fd = (int)syscall(SYS_openat2, pfd, dirpath, &how, sizeof(how));
 	if (fd < 0)
 	{
-		fprintf(stderr,"openat2 syscall: %s\n", strerror(errno));
+		fprintf(stderr,"del: opening directory '%s' failed: %s\n", dirpath, strerror(errno));
 		return -1;
 	}
 	return fd;
@@ -73,7 +72,7 @@ int deldir(int pdfd)
 		nread = getdents64(pdfd, buf, sizeof(buf));
 		if (nread == -1)
 		{
-			fprintf(stderr,"getdents: %s\n", strerror(errno));
+			fprintf(stderr,"del: obtaining entries failed: %s\n", strerror(errno));
 			return 1;
 		}
 		if (nread == 0) break;
@@ -97,11 +96,7 @@ int deldir(int pdfd)
 			else
 			{
 				int cdfd = opencdir_noLink(pdfd, name);
-				if (cdfd < 0)
-				{
-				    status = 1;
-				    continue;
-				}
+				if (cdfd < 0) FAILED_CONTINUE
 
 				int delstatus = deldir(cdfd);
 				close(cdfd);
@@ -110,7 +105,7 @@ int deldir(int pdfd)
 
 				if (unlinkat(pdfd, name, AT_REMOVEDIR) == -1)
 				{
-				    fprintf(stderr, "unlinkat: %s\n", strerror(errno));
+				    fprintf(stderr, "del removing entry failed: %s\n", strerror(errno));
 					FAILED_CONTINUE
 				}
 			}
@@ -126,15 +121,15 @@ int rmobj(ObjectAttr *obj)
 	if (obj->objtype)
 	{
 		int cfd = opencdir_noLink(obj->pfd, obj->objname);
-		if (cfd < 0) FAILED_EXIT
+		if (cfd < 0) return 1;
 
 		int delstatus = deldir(cfd);
 		close(cfd);
-		if (delstatus) FAILED_EXIT
+		if (delstatus) return 1;
 
 		if (unlinkat(obj->pfd, obj->objname, AT_REMOVEDIR) == -1)
 		{
-			fprintf(stderr, "unlinkat: %s\n", strerror(errno));
+			fprintf(stderr, "del removing entry failed: %s\n", strerror(errno));
 			status = 1;
 		}
 	}
@@ -142,11 +137,10 @@ int rmobj(ObjectAttr *obj)
 	{
 		if (unlinkat(obj->pfd, obj->objname, 0) == -1)
 		{
-			fprintf(stderr,"unlink: %s\n", strerror(errno));
+			fprintf(stderr, "del removing entry failed: %s\n", strerror(errno));
 			status = 1;
 		}
 	}
-clean:
 	return status;
 }
 

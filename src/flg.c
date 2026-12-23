@@ -34,7 +34,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return 0;
 	}
 
-	else if (strcmp("-fr",arg) == 0)
+	else if (strcmp("-P",arg) == 0)
 	{
 		int status = 0;
 		if (args[index] == NULL)

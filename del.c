@@ -41,7 +41,8 @@ int main(int argc, char *argv[]) {
 	for (int i = 1; i < argc; i++)
 	{
 		char *arg = argv[i];
-		if (disableFlag == 0 && arg[0] == '-') {
+		if (disableFlag == 0 && arg[0] == '-')
+		{
 			int flagReturn = flagHand(&syspaths,&obj,i,argv);
 			switch(flagReturn)
 			{
@@ -50,6 +51,7 @@ int main(int argc, char *argv[]) {
 				case  2: default: return EXIT_FAILURE;
 			}
 		}
+
 		if (processPath(arg, &obj)) FAILED_CONTINUE
 
 		else if (obj.objtype == 1)

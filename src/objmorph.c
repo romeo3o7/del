@@ -7,28 +7,10 @@
 #include <stdio.h>
 
 #include "include/file.h"
+#include "include/path.h"
 #include "include/objmorph.h"
 #include "include/gp.h"
 
-static int mybaseName(char *dest, size_t destSize, const char *arg)
-{
-    size_t len = strlen(arg);
-    if (len == 0) return 1;
-    size_t right = len - 1;
-	// start from the end, if '/' trim
-    while (right > 0 && arg[right] == '/') right--;
-	if (arg[right] == '/' && right == 0) return 1;
-
-    size_t left = right;
-	// start where right stopped, trim out '/' prefix
-    while (left > 0 && arg[left - 1] != '/') left--;
-	// how much to copy
-    size_t delta = right - left + 1;
-	if (delta >= destSize - sizeof(".100.trashinfo")) return 1;
-    memcpy(dest, arg + left, delta);
-    dest[delta] = '\0';
-    return 0;
-}
 
 int rstObj(SystemPaths *syspaths, const char* arg)
 {
@@ -36,7 +18,7 @@ int rstObj(SystemPaths *syspaths, const char* arg)
 	char objmdpath  [PATH_MAX];
 	char objtshpath [PATH_MAX];
 	char objoldpath [PATH_MAX];
-	if (mybaseName(objname,sizeof(objname),arg))
+	if (mybasename(arg, objname,sizeof(objname)))
 	{
 		fprintf(stderr,"del: base name for '%s failed\n",arg);
 		return 1;
