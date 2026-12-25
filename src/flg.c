@@ -5,7 +5,7 @@
 
 #include "include/flg.h"
 #include "include/gp.h"
-#include "include/objmorph.h"
+#include "include/restore.h"
 #include "include/objstat.h"
 #include "include/path.h"
 #include "include/rmdir.h"
@@ -57,7 +57,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return status ? 2 : 0;
 	}
 
-	else if (strcmp("-clr",arg) == 0 )
+	else if (strcmp("-C",arg) == 0 )
 	{
 		const char *dirs[] = {syspaths->trashPath , syspaths->metaPath};
 		int confstatus = conf("Are You Sure? all trash content will be removed");
@@ -78,9 +78,15 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return 0;
 	}
 
-	else if (strcmp("-ls",arg) == 0 )
+	else if (strcmp("-L",arg) == 0 )
 	{
 		if (viewDir(syspaths->trashPath)) return 2;
+		return 0;
+	}
+
+	else if (strcmp("--help",arg) == 0  || strcmp("-h",arg) == 0)
+	{
+		usage();
 		return 0;
 	}
 

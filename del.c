@@ -9,7 +9,6 @@
 #include "src/include/gp.h"
 #include "src/include/syspath.h"
 #include "src/include/path.h"
-#include "src/include/file.h"
 #include "src/include/flg.h"
 #include "src/include/structure.h"
 #include "src/include/objstat.h"
@@ -23,8 +22,7 @@ int main(int argc, char *argv[]) {
 		return EXIT_FAILURE;
 	}
 
-	if (strcmp("-help", argv[1]) == 0  ||
-		strcmp("--help",argv[1]) == 0  ||
+	if (strcmp("--help",argv[1]) == 0  ||
 		strcmp("-h",    argv[1]) == 0)
 	{
 		usage();
@@ -46,7 +44,7 @@ int main(int argc, char *argv[]) {
 			int flagReturn = flagHand(&syspaths,&obj,i,argv);
 			switch(flagReturn)
 			{
-				case  0: return 0;
+				case  0: continue;
 				case  1: disableFlag = 1; continue;
 				case  2: default: return EXIT_FAILURE;
 			}

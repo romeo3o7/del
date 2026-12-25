@@ -7,9 +7,9 @@
 #include <linux/limits.h>
 #include <libgen.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <errno.h>
 
+#include "include/objstat.h"
 #include "include/structure.h"
 #include "include/path.h"
 
@@ -32,33 +32,6 @@ static int getfdpath(int fd, char *dest, size_t destsize)
 	    return 1;
 	}
 	dest[br] = '\0';
-	return 0;
-}
-
-static int getobjtype(ObjectAttr *obj)
-{
-	struct stat sb;
-	if (fstatat(obj->pfd, obj->objname, &sb, AT_SYMLINK_NOFOLLOW) == -1)
-	{
-		fprintf(stderr,"del: object '%s' stat: %s\n", obj->objname,strerror(errno));
-		return 1;
-	}
-	switch (sb.st_mode & S_IFMT)
-	{
-	 case S_IFDIR:
-		 obj->objtype = 1;
-		 break;
-	 case S_IFBLK:
-	 case S_IFCHR:
-	 case S_IFIFO:
-	 case S_IFLNK:
-	 case S_IFREG:
-	 case S_IFSOCK:
-		 obj->objtype = 0;
-		 break;
-	 default:
-		fprintf(stderr,"del: fstatat: object '%s' type unknown \n", obj->objname);
-	 }
 	return 0;
 }
 
@@ -110,12 +83,9 @@ int processPath(const char *path, ObjectAttr *obj, const SystemPaths *syspaths)
 		fprintf(stderr,"deL: processing path: openat2: %s\n" , strerror(errno));
 		return 1;
 	}
+	if (objfdtype(obj->pfd, obj->objname)) obj->objtype = 1;
+	else obj->objtype = 0;
 
-	if (getobjtype(obj))
-	{
-		close(obj->pfd);
-		return 1;
-	}
 	char parent[PATH_MAX];
 	if (getfdpath(obj->pfd, parent, sizeof(parent)))
 	{

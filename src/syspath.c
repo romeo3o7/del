@@ -1,7 +1,5 @@
 #include <string.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <sys/stat.h>
 #include <errno.h>
 #include <stdio.h>
 #include <linux/limits.h>
@@ -32,7 +30,7 @@ static int traildash(char *s, size_t strlen, size_t buffsize)
 
 static int envpathsan(const char *path)
 {
-	if (path[0] != '/') return 1;
+	if (path[0] == '\0' || path[0] != '/') return 1;
 	int objstat = objtype(path);
 	if (objstat == -2 || objstat == 0)
 	{
@@ -41,7 +39,6 @@ static int envpathsan(const char *path)
 	}
 	if (objstat == -1)
 	{
-
 		fprintf(stderr,"del: failed to locate env variable '%s': %s\n", path, strerror(errno));
 		return 1;
 		//if (mkdir(path,0700) == -1)
@@ -56,26 +53,29 @@ static int envpathsan(const char *path)
 int getsyspaths(SystemPaths *syspaths)
 {
 	char *envhome = getenv("HOME");
-	if (!envhome || envhome[0] == '\0' || envpathsan(envhome))
+	if (!envhome || envpathsan(envhome))
 	{
 		fprintf(stderr,"del: User home directory not defined\n");
 		return 1;
 	}
 	syspaths->homelen = strlen(envhome);
-	if (syspaths->homelen >= PATH_MAX )
+	if (syspaths->homelen >= sizeof(syspaths->homePath))
 	{
 		fprintf(stderr,"del: Home path too large, rejecting\n");
 		return 1;
 	}
+
 	memcpy(syspaths->homePath,envhome,syspaths->homelen);
+
 	if (traildash(syspaths->homePath,syspaths->homelen,sizeof(syspaths->homePath)))
 	{
 		fprintf(stderr,"del: trailing dash failed");
 		return 1;
 	}
+
 	char *xdgData = getenv("XDG_DATA_HOME");
 	char dataPath[PATH_MAX];
-	if(!xdgData || xdgData[0] == '\0')
+	if(!xdgData || envpathsan(xdgData))
 	{
 		if (catStrings(dataPath,sizeof(dataPath),syspaths->homePath,".local/share/")) return 1;
 	}

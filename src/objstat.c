@@ -1,8 +1,12 @@
+#include <time.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <string.h>
+#include <stdio.h>
 #include <sys/stat.h>
 
 #include "include/gp.h"
+#include "include/file.h"
 #include "include/objstat.h"
 #include "include/proc.h"
 
@@ -17,6 +21,17 @@ static int isValidobj(const char *path)
 	return 1;
 }
 
+int objfdtype(int pdfd, char *name)
+{
+	struct stat st;
+	if (fstatat(pdfd, name, &st, AT_SYMLINK_NOFOLLOW) == -1)
+	{
+		fprintf(stderr,"del: object '%s' stat: %s\n", name,strerror(errno));
+		return -1;
+	}
+	return S_ISDIR(st.st_mode);
+}
+
 int objtype(const char *path)
 {
 	struct stat st;
@@ -25,27 +40,13 @@ int objtype(const char *path)
 		fprintf(stderr,"del: object '%s' stat falied: %s\n", path, strerror(errno));
 		return -1;
 	}
-	switch (st.st_mode & S_IFMT)
-	{
-		 case S_IFDIR:
-			 return 1;
-		 case S_IFBLK:
-		 case S_IFCHR:
-		 case S_IFIFO:
-		 case S_IFLNK:
-		 case S_IFREG:
-		 case S_IFSOCK:
-			 return 0;
-		 default:
-			 fprintf(stderr,"del: type unsupported\n");
-			 return -2;
-	 }
+	return S_ISDIR(st.st_mode);
 }
 
 int viewDir(char *path)
 {
 	char *argument[] = {"ls", "-A" , "--color=auto", path, NULL};
-	if (task("/usr/bin/ls",argument) == -1) return 1;
+	if (task("/usr/bin/ls",argument)) return 1;
 	return 0;
 }
 
@@ -79,5 +80,33 @@ int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 			return 1;
 		}
 	}
+	return 0;
+}
+
+int createmdfile(ObjectAttr *obj)
+{
+	char data[7024];
+	if (catStrings(data,sizeof(data),"[Trash Info]\nPath=",obj->objpath))
+	{
+		return 1;
+	}
+
+	size_t datalen = strlen(data);
+	data[datalen++] = '\n';
+
+	char deletionTime[32];
+    time_t now = time(NULL);
+    struct tm *tm = localtime(&now);
+    if ( !tm ||
+		strftime(deletionTime, sizeof(deletionTime),
+		"%Y-%m-%dT%H:%M:%S\n", tm) == 0
+	   )
+	{
+		fprintf(stderr,"del: date retrival failed -> %s\n",strerror(errno));
+        return 1;
+    }
+
+	if (catStrings(data + datalen , sizeof(data) - datalen, "DeletionDate=", deletionTime)) return 1;
+	if (wrfile(obj->objmdpath,data)) return 1;
 	return 0;
 }

@@ -8,13 +8,11 @@
 void usage(void)
 {
 	char msg[] =
-		"del [object] (to delete an object)\n"
-		"del -- (to disable flags)\n"
-		"del [flag]\n"
-		"   -ls\t\tView Trash content\n"
-		"   -clr\t\tClear Trash content\n"
-		"   -fr\t\tpermanently remove an object\n"
-		"   -R\t\trestore an object (the object exact Trash name\n";
+		"del [Flag] [objects]...\n\n"
+		"  -P\t Permanently Remove an Object\n"
+		"  -R\t Restore an Object\n"
+		"  -L\t View Trash Content\n"
+		"  -C\t Clear All Trash Content\n";
 	write(1,msg,sizeof(msg) - 1);
 }
 
