@@ -10,8 +10,7 @@
 
 #include "include/rmdir.h"
 #include "include/objstat.h"
-
-#define FAILED_CONTINUE { status = 1; continue; }
+#include "include/structure.h"
 
 struct linux_dirent64 {
     unsigned long long d_ino;
@@ -59,21 +58,21 @@ int deldir(int pdfd)
 			if (strcmp(name,".") == 0 || strcmp(name,"..") == 0) continue;
 
 			int objstat = objfdtype(pdfd, name);
-			if (objstat == -1) FAILED_CONTINUE
+			if (objstat == -1) ABORT_ITERATION(status,1)
 			if (objstat == 1)
 			{
 				int cdfd = opencdir_noLink(pdfd, name);
-				if (cdfd < 0) FAILED_CONTINUE
+				if (cdfd < 0) ABORT_ITERATION(status,1)
 
 				int delstatus = deldir(cdfd);
 				close(cdfd);
 
-				if (delstatus) FAILED_CONTINUE
+				if (delstatus) ABORT_ITERATION(status,1)
 
 				if (unlinkat(pdfd, name, AT_REMOVEDIR) == -1)
 				{
 				    fprintf(stderr, "del: removing entry failed: %s\n", strerror(errno));
-					FAILED_CONTINUE
+					ABORT_ITERATION(status,1)
 				}
 			}
 			else
@@ -81,7 +80,7 @@ int deldir(int pdfd)
 				if (unlinkat(pdfd, name, 0) == -1)
 				{
 					fprintf(stderr,"del: removing entry failed: %s\n", strerror(errno));
-					FAILED_CONTINUE
+					ABORT_ITERATION(status,1)
 				}
 
 			}

@@ -1,6 +1,5 @@
 #define _GNU_SOURCE
 #include <fcntl.h>
-#include <stdlib.h>
 #include <errno.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -12,8 +11,6 @@
 #include "src/include/flg.h"
 #include "src/include/structure.h"
 #include "src/include/objstat.h"
-
-#define FAILED_CONTINUE { status = 1; close(obj.pfd); continue; }
 
 int main(int argc, char *argv[]) {
 	if (argc == 1)
@@ -50,25 +47,21 @@ int main(int argc, char *argv[]) {
 			}
 		}
 
-		if (processPath(arg, &obj, &syspaths)) FAILED_CONTINUE
+		if (processPath(arg, &obj, &syspaths)) ABORT_ITERATION_CLEAN(obj.pfd,status,1)
 
 		if (obj.objtype == 1)
 		{
 			char promptbuff[512];
-			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", obj.objname);
-			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) FAILED_CONTINUE
-			int confstatus = conf(promptbuff);
-			if (confstatus == -1) FAILED_CONTINUE
+			int buffstat = snprintf(promptbuff,sizeof(promptbuff),
+					"del: remove Directory '%s'?", obj.objname);
+			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) ABORT_ITERATION_CLEAN(obj.pfd,status,1)
 
-			else if (confstatus ==  1)
-			{
-				close(obj.pfd);
-				continue;
-			}
+			int confstatus = conf(promptbuff);
+			if (confstatus == -1) ABORT_ITERATION_CLEAN(obj.pfd,status,1)
+			else if (confstatus ==  1) ABORT_ITERATION_CLEAN(obj.pfd,status,1)
 		}
 
-		if (findTrashCandidate(&obj,&syspaths) || createmdfile(&obj)) FAILED_CONTINUE
-
+		if (findTrashCandidate(&obj,&syspaths) || createmdfile(&obj)) ABORT_ITERATION_CLEAN(obj.pfd,status,1)
 
 		if (renameat2(obj.pfd, obj.objname, AT_FDCWD, obj.objtshpath, RENAME_NOREPLACE))
 		{
@@ -77,10 +70,9 @@ int main(int argc, char *argv[]) {
 			{
 				fprintf(stderr,"del: failed to remove orphaned '%s' -> %s\n",obj.objmdpath, strerror(errno));
 			}
-			FAILED_CONTINUE
+			ABORT_ITERATION_CLEAN(obj.pfd,status,1)
 		}
 		close(obj.pfd);
 	}
-	close(obj.pfd);
 	return status;
  }

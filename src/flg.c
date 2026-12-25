@@ -9,9 +9,7 @@
 #include "include/objstat.h"
 #include "include/path.h"
 #include "include/rmdir.h"
-
-#define FALIED_CONTINUE { status = 1; continue; }
-#define FAILED_CONTINUE_FD(x) { status = (x); close(obj->pfd); continue; }
+#include "include/structure.h"
 
 int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 {
@@ -30,7 +28,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		}
 		while(args[index])
 		{
-			if (rstObj(syspaths,args[index++])) FALIED_CONTINUE
+			if (rstObj(syspaths,args[index++])) ABORT_ITERATION(status,1)
 		}
 		return status ? FAILURE : SUCCESS_EXIT;
 	}
@@ -46,16 +44,16 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		while(args[index] != NULL)
 		{
 			char *curr = args[index++];
-			if (processPath(curr, obj, syspaths)) FAILED_CONTINUE_FD(1)
+			if (processPath(curr, obj, syspaths)) ABORT_ITERATION_CLEAN(obj->pfd,status,1)
 
 			char promptbuff [512];
 			int buffstat = snprintf(promptbuff,sizeof(promptbuff),
 					"Are You Sure? '%s' will be removed permanently",curr);
 
-			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) FAILED_CONTINUE_FD(1)
+			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) ABORT_ITERATION_CLEAN(obj->pfd,status,1)
 			int confstatus = conf(promptbuff);
-			if (confstatus != 0) FAILED_CONTINUE_FD(0)
-			if (rmobj(obj)) FAILED_CONTINUE_FD(1)
+			if (confstatus != 0) ABORT_ITERATION_CLEAN(obj->pfd,status,1)
+			if (rmobj(obj)) ABORT_ITERATION_CLEAN(obj->pfd,status,1)
 			close(obj->pfd);
 		}
 		return status ? FAILURE : SUCCESS_EXIT;
@@ -83,7 +81,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return SUCCESS_CONTINUE;
 	}
 
-	else if (strcmp("-L",arg) == 0 )
+	else if (strcmp("-l",arg) == 0 )
 	{
 		if (viewDir(syspaths->trashPath)) return FAILURE;
 		return SUCCESS_CONTINUE;

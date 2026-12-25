@@ -2,14 +2,9 @@
 #define STRUCTURE_H
 
 #include <linux/limits.h>
-#include <stddef.h>
-
-//typedef struct {
-//    char objname	[NAME_MAX];
-//    char objpath    [PATH_MAX];
-//	char objtshpath [PATH_MAX];
-//	char objmdpath  [PATH_MAX];
-//} ObjectAttr;
+#include <stdio.h>
+#include <errno.h>
+#include <string.h>
 
 typedef struct
 {
@@ -27,5 +22,19 @@ typedef struct  {
 	char homePath  [PATH_MAX];
 	size_t homelen;
 } SystemPaths;
+
+
+#define ABORT_ITERATION_CLEAN(fd, var, val) \
+{                                           \
+	(var) = (val);          	            \
+    close(fd);                              \
+    continue;                               \
+}
+
+#define ABORT_ITERATION(var, val) \
+{						    	  \
+	(var) = (val);				  \
+	continue; 			    	  \
+}
 
 #endif
