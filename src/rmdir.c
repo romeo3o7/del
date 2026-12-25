@@ -57,7 +57,10 @@ int deldir(int pdfd)
 			ent = (struct linux_dirent64 *)(void *)(buf + offset);
 			char *name = ent->d_name;
 			if (strcmp(name,".") == 0 || strcmp(name,"..") == 0) continue;
-			if (objfdtype(pdfd, name))
+
+			int objstat = objfdtype(pdfd, name);
+			if (objstat == -1) FAILED_CONTINUE
+			if (objstat == 1)
 			{
 				int cdfd = opencdir_noLink(pdfd, name);
 				if (cdfd < 0) FAILED_CONTINUE

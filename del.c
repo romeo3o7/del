@@ -19,7 +19,7 @@ int main(int argc, char *argv[]) {
 	if (argc == 1)
 	{
 		fprintf(stderr,"del: include an object to delete\ntry 'del -h' for more information\n");
-		return EXIT_FAILURE;
+		return 1;
 	}
 
 	if (strcmp("--help",argv[1]) == 0  ||
@@ -31,7 +31,7 @@ int main(int argc, char *argv[]) {
 
 	ObjectAttr obj = {0};
 	SystemPaths syspaths = {0};
-	if (getsyspaths(&syspaths)) return EXIT_FAILURE;
+	if (getsyspaths(&syspaths)) return 1;
 
 	int status = 0;
 	int disableFlag = 0;
@@ -41,18 +41,18 @@ int main(int argc, char *argv[]) {
 		char *arg = argv[i];
 		if (disableFlag == 0 && arg[0] == '-')
 		{
-			int flagReturn = flagHand(&syspaths,&obj,i,argv);
-			switch(flagReturn)
+			switch(flagHand(&syspaths,&obj,i,argv))
 			{
-				case  0: continue;
-				case  1: disableFlag = 1; continue;
-				case  2: default: return EXIT_FAILURE;
+				case SUCCESS_EXIT:     return 0;
+				case SUCCESS_CONTINUE: continue;
+				case DISABLE:          disableFlag = 1; continue;
+				case FAILURE: default: return 1;
 			}
 		}
 
 		if (processPath(arg, &obj, &syspaths)) FAILED_CONTINUE
 
-		else if (obj.objtype == 1)
+		if (obj.objtype == 1)
 		{
 			char promptbuff[512];
 			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"del: remove Directory '%s'?", obj.objname);
