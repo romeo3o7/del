@@ -52,7 +52,7 @@ int main(int argc, char *argv[]) {
 			}
 		}
 
-		if (processPath(arg, &obj)) FAILED_CONTINUE
+		if (processPath(arg, &obj, &syspaths)) FAILED_CONTINUE
 
 		else if (obj.objtype == 1)
 		{

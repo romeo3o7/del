@@ -61,14 +61,14 @@ int getsyspaths(SystemPaths *syspaths)
 		fprintf(stderr,"del: User home directory not defined\n");
 		return 1;
 	}
-	size_t envsize = strlen(envhome);
-	if (envsize >= PATH_MAX )
+	syspaths->homelen = strlen(envhome);
+	if (syspaths->homelen >= PATH_MAX )
 	{
 		fprintf(stderr,"del: Home path too large, rejecting\n");
 		return 1;
 	}
-	memcpy(syspaths->homePath,envhome,envsize);
-	if (traildash(syspaths->homePath,envsize,sizeof(syspaths->homePath)))
+	memcpy(syspaths->homePath,envhome,syspaths->homelen);
+	if (traildash(syspaths->homePath,syspaths->homelen,sizeof(syspaths->homePath)))
 	{
 		fprintf(stderr,"del: trailing dash failed");
 		return 1;

@@ -46,7 +46,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		while(args[index] != NULL)
 		{
 			char *curr = args[index++];
-			if (processPath(curr, obj)) REMOVE_FAILED_CONTINUE
+			if (processPath(curr, obj, syspaths)) REMOVE_FAILED_CONTINUE
 			char promptbuff [512];
 			int buffstat = snprintf(promptbuff,sizeof(promptbuff),"Are You Sure? '%s' will be removed permanently",curr);
 			if (buffstat < 0 || (size_t)buffstat >= sizeof(promptbuff)) REMOVE_FAILED_CONTINUE

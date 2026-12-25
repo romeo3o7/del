@@ -85,7 +85,7 @@ int mybasename(const char *path, char *dest, size_t destsize)
 	return 0;
 }
 
-int processPath(const char *path, ObjectAttr *obj)
+int processPath(const char *path, ObjectAttr *obj, const SystemPaths *syspaths)
 {
 	obj->pfd = -1;
 	if (path[0] == '\0' || strlen(path) >= PATH_MAX) return 1;
@@ -120,6 +120,13 @@ int processPath(const char *path, ObjectAttr *obj)
 	if (getfdpath(obj->pfd, parent, sizeof(parent)))
 	{
 		close(obj->pfd);
+		return 1;
+	}
+	int ishomeparent = strncmp(syspaths->homePath, parent, syspaths->homelen) == 0;
+
+	if (!ishomeparent)
+	{
+	    fprintf(stderr, "del: operation not allowed\n");
 		return 1;
 	}
 
