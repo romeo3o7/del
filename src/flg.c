@@ -68,8 +68,8 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		for (int i = 0; i < 2; i++ )
 		{
 			int fd = dirs[i];
+			if (lseek(fd,0,SEEK_SET)) return 1;
 			int delstatus = deldir(fd);
-			close(fd);
 			if (delstatus) return FAILURE;
 		}
 		return SUCCESS_CONTINUE;
