@@ -6,6 +6,7 @@
 
 #include "include/gp.h"
 #include "include/syspath.h"
+#include "include/path.h"
 
 static int traildash(char *s, size_t strlen, size_t buffsize)
 {
@@ -35,16 +36,17 @@ int getsyspaths(SystemPaths *syspaths)
 		fprintf(stderr,"del: User home directory not properly defined\n");
 		return 1;
 	}
-
-	syspaths->homelen = strlen(envhome);
-	if (syspaths->homelen + 1 >= sizeof(syspaths->homePath))
+	int homefd = opendir_nolink(AT_FDCWD,0,envhome);
+	if (homefd < 0)
 	{
-		fprintf(stderr,"del: Home path too large, rejecting\n");
+		fprintf(stderr,"deL: obtaining user home directory '%s' failed: %s\n" , envhome, strerror(errno));
 		return 1;
 	}
+	if (getfdpath(homefd, syspaths->homePath, sizeof(syspaths->homePath))) ABORT_CLEAN(homefd)
 
-	memcpy(syspaths->homePath,envhome,syspaths->homelen);
+	close(homefd);
 
+	syspaths->homelen = strlen(syspaths->homePath);
 	if (traildash(syspaths->homePath,syspaths->homelen,sizeof(syspaths->homePath)))
 	{
 		fprintf(stderr,"del: trailing dash failed");

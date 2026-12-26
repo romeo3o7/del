@@ -13,7 +13,7 @@
 static int isValidfdobj(int pdfd, char *name)
 {
 	struct stat st;
-	if (fstatat(pdfd, name, &st, AT_SYMLINK_NOFOLLOW == -1))
+	if (fstatat(pdfd, name, &st, AT_SYMLINK_NOFOLLOW ) == -1)
 	{
 		if (errno == ENOENT || errno == ENOTDIR) return 0;
 		return -1;
@@ -48,7 +48,7 @@ int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 		if (catStrings(obj->objmdname, sizeof(obj->objmdname), obj->objtshname, ".trashinfo")) return 1;
 
 		int trashstat = isValidfdobj(syspaths->trashfd,obj->objtshname);
-		int metastat = isValidfdobj(syspaths->metafd, obj->objtshname);
+		int metastat = isValidfdobj(syspaths->metafd, obj->objmdname);
 
 		if (trashstat == 0 && metastat == 0)
 		{

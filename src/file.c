@@ -22,7 +22,7 @@ int wrfile(ObjectAttr *obj, SystemPaths *syspaths ,const char *data)
 	if (bwritten < 0 || (size_t)bwritten < datalen )
 	{
 		fprintf(stderr,"del: write to md file failed. removing file..\n");
-		unlink(obj->objmdname);
+		unlinkat(syspaths->metafd, obj->objmdname, 0);
 		close(fd);
 		return 1;
 	}

@@ -9,9 +9,7 @@
 #include "include/structure.h"
 #include "include/path.h"
 
-#define FAIL_CLOSE do { close(obj->pfd); return 1; }while(0);
-
-static int getfdpath(int fd, char *dest, size_t destsize)
+int getfdpath(int fd, char *dest, size_t destsize)
 {
 	char buff[32];
 	snprintf(buff, sizeof(buff) , "/proc/self/fd/%d", fd);
@@ -80,21 +78,25 @@ int processPath(const char *path, ObjectAttr *obj, const SystemPaths *syspaths)
 	int objtype = objfdtype(obj->pfd, obj->objname);
 	if (objtype == 1) obj->objtype = 1;
 	else if (objtype == 0) obj->objtype = 0;
-	else FAIL_CLOSE
+	else ABORT_CLEAN(obj->pfd)
 
 	char parent[PATH_MAX];
-	if (getfdpath(obj->pfd, parent, sizeof(parent))) FAIL_CLOSE
+	if (getfdpath(obj->pfd, parent, sizeof(parent))) ABORT_CLEAN(obj->pfd)
 
-	int ishomeparent = strncmp(syspaths->homePath, parent, syspaths->homelen + 1) == 0;
+	int ishomeparent =
+		(strncmp(syspaths->homePath, parent, syspaths->homelen) == 0 &&
+				(parent[syspaths->homelen] == '\0' ||
+				 parent[syspaths->homelen] == '/' )
+		 );
 
 	if (!ishomeparent)
 	{
 	    fprintf(stderr, "del: operation not allowed\n");
-		FAIL_CLOSE
+		ABORT_CLEAN(obj->pfd)
 	}
 
 	int snpstatus = snprintf(obj->objpath,sizeof(obj->objpath), "%s/%s", parent, obj->objname);
-	if (snpstatus < 0 || (size_t)snpstatus >= sizeof(obj->objpath)) FAIL_CLOSE
+	if (snpstatus < 0 || (size_t)snpstatus >= sizeof(obj->objpath)) ABORT_CLEAN(obj->pfd)
 
 	return 0;
 }

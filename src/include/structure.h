@@ -62,4 +62,10 @@ static inline int opendir_nolink(int pfd, int read, const char *path)
 	continue; 			    	  \
 }
 
+#define ABORT_CLEAN(fd)	 \
+do { 					 \
+	close(fd);	 		 \
+	return 1;			 \
+}while(0);
+
 #endif
