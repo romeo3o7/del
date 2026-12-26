@@ -1,4 +1,5 @@
 #include <string.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <linux/limits.h>
@@ -76,6 +77,14 @@ int getsyspaths(SystemPaths *syspaths)
 		catStrings(syspaths->trashPath,sizeof(syspaths->trashPath),dataPath,"Trash/files/") ||
 	    catStrings(syspaths->metaPath,sizeof(syspaths->metaPath),dataPath,"Trash/info/")
 	) return 1;
+
+	syspaths->trashfd = opendir_nolink(AT_FDCWD, 1, syspaths->trashPath);
+	syspaths->metafd = opendir_nolink(AT_FDCWD, 1, syspaths->metaPath);
+	if (syspaths->trashfd < 0 || syspaths->metafd < 0)
+	{
+		fprintf(stderr,"deL: obtaining trash directory failed: %s\n" , strerror(errno));
+		return 1;
+	}
 
 	return 0;
 }

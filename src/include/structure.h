@@ -3,7 +3,6 @@
 
 #include <linux/limits.h>
 #include <stdio.h>
-#include <errno.h>
 #include <string.h>
 
 #include <stddef.h>
@@ -18,8 +17,8 @@ typedef struct
 	int objtype;
 	char objname    [NAME_MAX];
 	char objpath    [PATH_MAX];
-	char objtshpath [PATH_MAX];
-	char objmdpath  [PATH_MAX];
+	char objtshname [NAME_MAX];
+	char objmdname  [NAME_MAX];
 } ObjectAttr;
 
 typedef struct  {
@@ -40,14 +39,14 @@ typedef enum
 } FlagResult;
 
 
-static inline int opendir_nolink(const char *path)
+static inline int opendir_nolink(int pfd, int read, const char *path)
 {
 	struct open_how how =
 	{
-		.flags   = O_PATH | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
-		.resolve = RESOLVE_NO_SYMLINKS,
+		.flags   = ( read ? O_RDONLY : O_PATH )| O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
+		.resolve = RESOLVE_NO_SYMLINKS | (pfd == AT_FDCWD ? 0 : RESOLVE_BENEATH)
 	};
-	return (int)syscall(SYS_openat2, AT_FDCWD, path, &how, sizeof(how));
+	return (int)syscall(SYS_openat2, pfd, path, &how, sizeof(how));
 }
 
 #define ABORT_ITERATION_CLEAN(fd, var, val) \

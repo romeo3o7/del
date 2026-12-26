@@ -70,7 +70,7 @@ int processPath(const char *path, ObjectAttr *obj, const SystemPaths *syspaths)
 
 	if (dir == NULL) return 1;
 
-	obj->pfd = opendir_nolink(dir);
+	obj->pfd = opendir_nolink(AT_FDCWD, 0, dir);
 
 	if (obj->pfd < 0)
 	{

@@ -60,14 +60,14 @@ int main(int argc, char *argv[]) {
 			else if (confstatus ==  1) ABORT_ITERATION_CLEAN(obj.pfd,status,1)
 		}
 
-		if (findTrashCandidate(&obj,&syspaths) || createmdfile(&obj)) ABORT_ITERATION_CLEAN(obj.pfd,status,1)
+		if (findTrashCandidate(&obj,&syspaths) || createmdfile(&obj,&syspaths)) ABORT_ITERATION_CLEAN(obj.pfd,status,1)
 
-		if (renameat2(obj.pfd, obj.objname, AT_FDCWD, obj.objtshpath, RENAME_NOREPLACE))
+		if (renameat2(obj.pfd, obj.objname, syspaths.trashfd, obj.objtshname, RENAME_NOREPLACE))
 		{
 			fprintf(stderr,"del: failed to move '%s'-> %s\n",obj.objname,strerror(errno));
-			if (unlink(obj.objmdpath))
+			if (unlinkat(syspaths.metafd, obj.objmdname, 0))
 			{
-				fprintf(stderr,"del: failed to remove orphaned '%s' -> %s\n",obj.objmdpath, strerror(errno));
+				fprintf(stderr,"del: failed to remove orphaned '%s' -> %s\n",obj.objmdname, strerror(errno));
 			}
 			ABORT_ITERATION_CLEAN(obj.pfd,status,1)
 		}

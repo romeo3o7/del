@@ -61,19 +61,13 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 
 	else if (strcmp("-C",arg) == 0 )
 	{
-		const char *dirs[] = {syspaths->trashPath , syspaths->metaPath};
+		int dirs[] = {syspaths->metafd, syspaths->trashfd};
 		int confstatus = conf("Are You Sure? all trash content will be removed");
 		if (confstatus != 0) return (confstatus == 1) ? SUCCESS_CONTINUE : FAILURE;
 
 		for (int i = 0; i < 2; i++ )
 		{
-			const char *cd = dirs[i];
-			int fd = open(cd, O_RDONLY | O_DIRECTORY);
-			if (fd < 0)
-			{
-				perror("open");
-				return FAILURE;
-			}
+			int fd = dirs[i];
 			int delstatus = deldir(fd);
 			close(fd);
 			if (delstatus) return FAILURE;

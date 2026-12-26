@@ -19,21 +19,6 @@ struct linux_dirent64 {
     char               d_name[];
 };
 
-static int opencdir_noLink(int pfd, const char *dirpath)
-{
-	struct open_how how = {
-	    .flags   = O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
-	    .resolve = RESOLVE_NO_SYMLINKS,
-	};
-	int fd = (int)syscall(SYS_openat2, pfd, dirpath, &how, sizeof(how));
-	if (fd < 0)
-	{
-		fprintf(stderr,"del: opening directory '%s' failed: %s\n", dirpath, strerror(errno));
-		return -1;
-	}
-	return fd;
-}
-
 int deldir(int pdfd)
 {
 	int status = 0;
@@ -60,7 +45,7 @@ int deldir(int pdfd)
 			if (objstat == -1) ABORT_ITERATION(status,1)
 			if (objstat == 1)
 			{
-				int cdfd = opencdir_noLink(pdfd, name);
+				int cdfd = opendir_nolink(pdfd,1,name);
 				if (cdfd < 0) ABORT_ITERATION(status,1)
 
 				int delstatus = deldir(cdfd);
@@ -94,7 +79,7 @@ int rmobj(ObjectAttr *obj)
 
 	if (obj->objtype)
 	{
-		int cfd = opencdir_noLink(obj->pfd, obj->objname);
+		int cfd = opendir_nolink(obj->pfd,1,obj->objname);
 		if (cfd < 0) return 1;
 
 		int delstatus = deldir(cfd);

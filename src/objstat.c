@@ -10,10 +10,10 @@
 #include "include/objstat.h"
 #include "include/proc.h"
 
-static int isValidobj(const char *path)
+static int isValidfdobj(int pdfd, char *name)
 {
-	struct stat buff;
-	if (lstat(path,&buff) == -1)
+	struct stat st;
+	if (fstatat(pdfd, name, &st, AT_SYMLINK_NOFOLLOW == -1))
 	{
 		if (errno == ENOENT || errno == ENOTDIR) return 0;
 		return -1;
@@ -32,17 +32,6 @@ int objfdtype(int pdfd, char *name)
 	return S_ISDIR(st.st_mode);
 }
 
-int objtype(const char *path)
-{
-	struct stat st;
-	if (lstat(path,&st) == -1)
-	{
-		fprintf(stderr,"del: object '%s' stat falied: %s\n", path, strerror(errno));
-		return -1;
-	}
-	return S_ISDIR(st.st_mode);
-}
-
 int viewDir(char *path)
 {
 	char *argument[] = {"ls", "-A" , "--color=auto", path, NULL};
@@ -52,17 +41,14 @@ int viewDir(char *path)
 
 int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 {
-	char candidate[NAME_MAX];
-	strcpy(candidate,obj->objname);
+	strcpy(obj->objtshname,obj->objname);
 	size_t uniqueValue = 1;
 	while(1)
 	{
-		if (catStrings(obj->objtshpath, sizeof(obj->objtshpath), syspaths->trashPath,candidate)) return 1;
-		int bw = snprintf(obj->objmdpath, sizeof(obj->objmdpath), "%s%s.trashinfo" , syspaths->metaPath, candidate);
-		if (bw < 0 || (size_t)bw >= sizeof(obj->objmdpath)) return 1;
+		if (catStrings(obj->objmdname, sizeof(obj->objmdname), obj->objtshname, ".trashinfo")) return 1;
 
-		int trashstat = isValidobj(obj->objtshpath);
-		int metastat  = isValidobj(obj->objmdpath);
+		int trashstat = isValidfdobj(syspaths->trashfd,obj->objtshname);
+		int metastat = isValidfdobj(syspaths->metafd, obj->objtshname);
 
 		if (trashstat == 0 && metastat == 0)
 		{
@@ -72,7 +58,7 @@ int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 		{
 			char id[32];
 			snprintf(id,sizeof(id),".%zu" , uniqueValue++);
-			if (catStrings(candidate, sizeof(candidate),obj->objname , id )) return 1;
+			if (catStrings(obj->objtshname, sizeof(obj->objtshname),obj->objname , id )) return 1;
 		}
 		else if (trashstat == -1 || metastat == -1)
 		{
@@ -83,7 +69,7 @@ int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 	return 0;
 }
 
-int createmdfile(ObjectAttr *obj)
+int createmdfile(ObjectAttr *obj, SystemPaths *syspaths)
 {
 	char data[7024];
 	if (catStrings(data,sizeof(data),"[Trash Info]\nPath=",obj->objpath))
@@ -107,6 +93,6 @@ int createmdfile(ObjectAttr *obj)
     }
 
 	if (catStrings(data + datalen , sizeof(data) - datalen, "DeletionDate=", deletionTime)) return 1;
-	if (wrfile(obj->objmdpath,data)) return 1;
+	if (wrfile(obj,syspaths,data)) return 1;
 	return 0;
 }
