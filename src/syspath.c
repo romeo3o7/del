@@ -1,12 +1,10 @@
 #include <string.h>
 #include <stdlib.h>
-#include <errno.h>
 #include <stdio.h>
 #include <linux/limits.h>
 
 #include "include/gp.h"
 #include "include/syspath.h"
-#include "include/objstat.h"
 
 static int traildash(char *s, size_t strlen, size_t buffsize)
 {
@@ -28,38 +26,17 @@ static int traildash(char *s, size_t strlen, size_t buffsize)
 	return 1;
 }
 
-static int envpathsan(const char *path)
-{
-	if (path[0] == '\0' || path[0] != '/') return 1;
-	int objstat = objtype(path);
-	if (objstat == -2 || objstat == 0)
-	{
-		fprintf(stderr,"del: ENV path '%s' is not a dirctory\n", path);
-		return 1;
-	}
-	if (objstat == -1)
-	{
-		fprintf(stderr,"del: failed to locate env variable '%s': %s\n", path, strerror(errno));
-		return 1;
-		//if (mkdir(path,0700) == -1)
-		//{
-		//	fprintf(stderr,"del: failed to create '%s': %s\n", path, strerror(errno));
-		//	return 1;
-		//}
-	}
-	return 0;
-}
-
 int getsyspaths(SystemPaths *syspaths)
 {
 	char *envhome = getenv("HOME");
-	if (!envhome || envpathsan(envhome))
+	if (!envhome || envhome[0] == '\0' || envhome[0] != '/')
 	{
-		fprintf(stderr,"del: User home directory not defined\n");
+		fprintf(stderr,"del: User home directory not properly defined\n");
 		return 1;
 	}
+
 	syspaths->homelen = strlen(envhome);
-	if (syspaths->homelen >= sizeof(syspaths->homePath))
+	if (syspaths->homelen + 1 >= sizeof(syspaths->homePath))
 	{
 		fprintf(stderr,"del: Home path too large, rejecting\n");
 		return 1;
@@ -72,10 +49,11 @@ int getsyspaths(SystemPaths *syspaths)
 		fprintf(stderr,"del: trailing dash failed");
 		return 1;
 	}
+	// -------------------------------
 
 	char *xdgData = getenv("XDG_DATA_HOME");
 	char dataPath[PATH_MAX];
-	if(!xdgData || envpathsan(xdgData))
+	if(!xdgData || xdgData[0] == '\0' || xdgData[0] != '/')
 	{
 		if (catStrings(dataPath,sizeof(dataPath),syspaths->homePath,".local/share/")) return 1;
 	}
@@ -92,17 +70,12 @@ int getsyspaths(SystemPaths *syspaths)
 			return 1;
 		}
 	}
+	// -------------------------------
 
-	if
-	(
+	if (
 		catStrings(syspaths->trashPath,sizeof(syspaths->trashPath),dataPath,"Trash/files/") ||
-	    catStrings(syspaths->metaPath,sizeof(syspaths->metaPath),dataPath,"Trash/info/")    ||
-	    envpathsan(syspaths->trashPath)                                                     ||
-		envpathsan(syspaths->metaPath)
-	)
-	{
-		return 1;
-	}
+	    catStrings(syspaths->metaPath,sizeof(syspaths->metaPath),dataPath,"Trash/info/")
+	) return 1;
 
 	return 0;
 }

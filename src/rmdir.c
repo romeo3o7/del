@@ -1,4 +1,3 @@
-#define _GNU_SOURCE
 #include <fcntl.h>
 #include <linux/openat2.h>
 #include <sys/syscall.h>

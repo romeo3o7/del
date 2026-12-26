@@ -1,7 +1,3 @@
-#define _GNU_SOURCE
-#include <fcntl.h>
-#include <linux/openat2.h>
-#include <sys/syscall.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <linux/limits.h>
@@ -74,15 +70,11 @@ int processPath(const char *path, ObjectAttr *obj, const SystemPaths *syspaths)
 
 	if (dir == NULL) return 1;
 
-	struct open_how how =
-	{
-	    .flags   = O_PATH | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW,
-	    .resolve = RESOLVE_NO_SYMLINKS,
-	};
-	obj->pfd = (int)syscall(SYS_openat2, AT_FDCWD, dir, &how, sizeof(how));
+	obj->pfd = opendir_nolink(dir);
+
 	if (obj->pfd < 0)
 	{
-		fprintf(stderr,"deL: processing path: openat2: %s\n" , strerror(errno));
+		fprintf(stderr,"deL: processing path: %s\n" , strerror(errno));
 		return 1;
 	}
 	int objtype = objfdtype(obj->pfd, obj->objname);
