@@ -93,6 +93,6 @@ int createmdfile(ObjectAttr *obj, SystemPaths *syspaths)
     }
 
 	if (catStrings(data + datalen , sizeof(data) - datalen, "DeletionDate=", deletionTime)) return 1;
-	if (wrfile(obj,syspaths,data)) return 1;
+	if (wrfile(syspaths->metafd,obj->objmdname,data)) return 1;
 	return 0;
 }

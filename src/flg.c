@@ -75,7 +75,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return SUCCESS_CONTINUE;
 	}
 
-	else if (strcmp("-l",arg) == 0 )
+	else if (strcmp("-ls",arg) == 0 )
 	{
 		if (viewDir(syspaths->trashPath)) return FAILURE;
 		return SUCCESS_CONTINUE;

@@ -6,14 +6,13 @@
 #include <stdio.h>
 
 #include "include/file.h"
-#include "include/structure.h"
 
-int wrfile(ObjectAttr *obj, SystemPaths *syspaths ,const char *data)
+int wrfile(int pfd, const char *objname, const char *data)
 {
-	int fd = openat(syspaths->metafd,obj->objmdname, O_WRONLY | O_CREAT | O_EXCL , 0600);
+	int fd = openat(pfd,objname, O_WRONLY | O_CREAT | O_EXCL , 0600);
 	if (fd < 0)
 	{
-		fprintf(stderr,"del: opening md file '%s' failed: %s\n",obj->objmdname, strerror(errno));
+		fprintf(stderr,"del: opening md file '%s' failed: %s\n",objname, strerror(errno));
 		return 1;
 	}
 	size_t datalen = strlen(data);
@@ -22,7 +21,7 @@ int wrfile(ObjectAttr *obj, SystemPaths *syspaths ,const char *data)
 	if (bwritten < 0 || (size_t)bwritten < datalen )
 	{
 		fprintf(stderr,"del: write to md file failed. removing file..\n");
-		unlinkat(syspaths->metafd, obj->objmdname, 0);
+		unlinkat(fd, objname, 0);
 		close(fd);
 		return 1;
 	}

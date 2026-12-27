@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include <ctype.h>
 #include <stdio.h>
+#include <errno.h>
 
 #include "include/gp.h"
 
@@ -11,9 +12,12 @@ void usage(void)
 		"del [Flag] [objects]...\n\n"
 		"  -P\t Permanently Remove an Object\n"
 		"  -R\t Restore an Object\n"
-		"  -L\t View Trash Content\n"
-		"  -C\t Clear All Trash Content\n";
-	write(1,msg,sizeof(msg) - 1);
+		"  -C\t Clear All Trash Content\n"
+		"  -ls\t View Trash Content\n";
+	if (write(1,msg,sizeof(msg) - 1) == -1)
+	{
+		fprintf(stderr,"del: write failed: %s\n",strerror(errno));
+	}
 }
 
 int conf(const char *prompt)
