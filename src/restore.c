@@ -9,29 +9,29 @@
 #include "include/path.h"
 #include "include/gp.h"
 
-static int parsemdfile(const char *objmdPath,char *pathbuff, size_t pathbuffsize)
+static int parsemdfile(int fd, const char *objmdname,char *pathbuff, size_t pathbuffsize)
 {
 	char data[7000];
-	if (rdfile(objmdPath,data,sizeof(data))) return 1;
+	if (rdfile(fd, objmdname,data,sizeof(data))) return 1;
 
 	char header[] = "[Trash Info]\nPath=";
 	size_t headsize = sizeof(header) - 1;
 	if (strncmp(data,header,headsize) != 0)
 	{
-		fprintf(stderr,"del: corrupted header in metadata file '%s'\n",objmdPath);
+		fprintf(stderr,"del: corrupted header in metadata file '%s'\n",objmdname);
 		return 1;
 	}
 	char *temp = data + headsize;
 	char *pathend = strchr(temp,'\n');
 	if (pathend == NULL || strncmp(pathend + 1,"DeletionDate=",13) != 0)
 	{
-		fprintf(stderr,"del: corrupted metadata file '%s'\n",objmdPath);
+		fprintf(stderr,"del: corrupted metadata file '%s'\n",objmdname);
 		return 1;
 	}
 	ptrdiff_t pathsize = pathend - temp;
 	if (pathsize == 0 || (size_t)pathsize + 1 > pathbuffsize)
 	{
-		fprintf(stderr,"del: path field size is empty or too large '%s'\n",objmdPath);
+		fprintf(stderr,"del: path field size is empty or too large '%s'\n",objmdname);
 		return 1;
 	}
 	memcpy(pathbuff,temp,(size_t)pathsize);
@@ -42,27 +42,26 @@ static int parsemdfile(const char *objmdPath,char *pathbuff, size_t pathbuffsize
 int rstObj(SystemPaths *syspaths, const char* arg)
 {
 	char objname    [NAME_MAX];
-	char objmdpath  [PATH_MAX];
-	char objtshpath [PATH_MAX];
+	char objmdname  [PATH_MAX];
 	char objoldpath [PATH_MAX];
-	if (mybasename(arg, objname,sizeof(objname)))
+
+	if (strlen(arg) >= sizeof(objname)) return 1;
+
+	if (mybasename(arg, objname,sizeof(objname)) ||
+		catStrings(objmdname, sizeof(objmdname), objname, ".trashinfo") )
 	{
 		fprintf(stderr,"del: base name for '%s failed\n",arg);
 		return 1;
 	}
 
-	if (catStrings(objtshpath, sizeof(objtshpath), syspaths->trashPath,objname)) return 1;
-	int bw = snprintf(objmdpath, sizeof(objmdpath), "%s%s.trashinfo" , syspaths->metaPath, objname);
-	if (bw < 0 || (size_t)bw >= sizeof(objmdpath)) return 1;
+	if (parsemdfile(syspaths->metafd, objmdname, objoldpath,sizeof(objoldpath))) return 1;
 
-	if (parsemdfile(objmdpath,objoldpath,sizeof(objoldpath))) return 1;
-
-	if (renameat2(AT_FDCWD, objtshpath,AT_FDCWD,objoldpath,RENAME_NOREPLACE))
+	if (renameat2(syspaths->trashfd, objname,AT_FDCWD,objoldpath,RENAME_NOREPLACE))
 	{
 		fprintf(stderr,"del: restoring failed: %s\n",strerror(errno));
 		return 1;
 	}
-	if (unlink(objmdpath) < 0)
+	if (unlinkat(syspaths->metafd,objmdname,0) < 0)
 	{
 		fprintf(stderr,"del: removing md file failed: %s\n",strerror(errno));
 		return 1;

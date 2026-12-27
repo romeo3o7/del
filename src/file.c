@@ -30,13 +30,13 @@ int wrfile(ObjectAttr *obj, SystemPaths *syspaths ,const char *data)
 	return 0;
 }
 
-int rdfile(const char *objpath,char *databuffer, size_t buffersize)
+int rdfile(int pfd, const char *objname,char *databuffer, size_t buffersize)
 {
 	struct stat sb;
-	int fd = open(objpath,O_RDONLY);
+	int fd = openat(pfd,objname,O_RDONLY);
 	if (fd < 0 || fstat(fd,&sb) == -1)
 	{
-		fprintf(stderr,"del: opening metadata file '%s' failed: %s\n", objpath, strerror(errno));
+		fprintf(stderr,"del: opening metadata file '%s' failed: %s\n", objname, strerror(errno));
 		if (fd >= 0) close(fd);
 		return 1;
 	}
@@ -44,7 +44,7 @@ int rdfile(const char *objpath,char *databuffer, size_t buffersize)
 	ssize_t biread = read(fd,databuffer,buffersize);
 	if (biread  == -1)
 	{
-		fprintf(stderr,"del: reading file '%s' failed: %s\n",objpath,strerror(errno));
+		fprintf(stderr,"del: reading file '%s' failed: %s\n",objname,strerror(errno));
 		close(fd);
 		return 1;
 	}
@@ -53,7 +53,7 @@ int rdfile(const char *objpath,char *databuffer, size_t buffersize)
 	off_t filesize = sb.st_size;
 	if ((size_t)biread >= buffersize || filesize != biread)
 	{
-		fprintf(stderr,"del: file '%s' is either too large or truncated\n",objpath);
+		fprintf(stderr,"del: file '%s' is either too large or truncated\n",objname);
 		return 1;
 	}
 	databuffer[biread] = '\0';

@@ -3,5 +3,5 @@
 #include <stddef.h>
 #include "structure.h"
 int wrfile(ObjectAttr *obj, SystemPaths *syspaths ,const char *data);
-int rdfile(const char *objpath,char *databuffer, size_t buffersize);
+int rdfile(int pfd, const char *objname,char *databuffer, size_t buffersize);
 #endif
