@@ -28,7 +28,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		}
 		while(args[index])
 		{
-			if (rstObj(syspaths,args[index++])) ABORT_ITERATION(status,1)
+			if (rstObj(syspaths,obj,args[index++])) ABORT_ITERATION(status,1)
 		}
 		return status ? FAILURE : SUCCESS_EXIT;
 	}

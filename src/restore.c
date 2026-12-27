@@ -39,34 +39,32 @@ static int parsemdfile(int fd, const char *objmdname,char *pathbuff, size_t path
 	return 0;
 }
 
-int rstObj(SystemPaths *syspaths, const char* arg)
+int rstObj(SystemPaths *syspaths, ObjectAttr *obj, const char* arg)
 {
-	char objname    [NAME_MAX];
-	char objmdname  [PATH_MAX];
 	char objoldpath [PATH_MAX];
 
-	if (strlen(arg) >= sizeof(objname)) return 1;
+	if (strlen(arg) >= sizeof(obj->objname)) return 1;
 
-	if (mybasename(arg, objname,sizeof(objname)) ||
-		catStrings(objmdname, sizeof(objmdname), objname, ".trashinfo") )
+	if (mybasename(arg, obj->objname,sizeof(obj->objname)) ||
+		catStrings(obj->objmdname, sizeof(obj->objmdname), obj->objname, ".trashinfo") )
 	{
 		fprintf(stderr,"del: base name for '%s failed\n",arg);
 		return 1;
 	}
 
-	if (parsemdfile(syspaths->metafd, objmdname, objoldpath,sizeof(objoldpath))) return 1;
+	if (parsemdfile(syspaths->metafd, obj->objmdname, objoldpath,sizeof(objoldpath))) return 1;
 
-	if (renameat2(syspaths->trashfd, objname,AT_FDCWD,objoldpath,RENAME_NOREPLACE))
+	if (renameat2(syspaths->trashfd, obj->objname,AT_FDCWD,objoldpath,RENAME_NOREPLACE))
 	{
 		fprintf(stderr,"del: restoring failed: %s\n",strerror(errno));
 		return 1;
 	}
-	if (unlinkat(syspaths->metafd,objmdname,0) < 0)
+	if (unlinkat(syspaths->metafd,obj->objmdname,0) < 0)
 	{
 		fprintf(stderr,"del: removing md file failed: %s\n",strerror(errno));
 		return 1;
 	}
-	printf("Sucessfully restored '%s' to '%s'\n", objname, objoldpath);
+	printf("Sucessfully restored '%s' to '%s'\n", obj->objname, objoldpath);
 	return 0;
 }
 
