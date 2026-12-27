@@ -11,14 +11,18 @@
 #include <linux/openat2.h>
 #include <sys/syscall.h>
 
+#define DEL_MDNAME_MAX  (NAME_MAX + 1) // name.999.trashinfo
+#define DEL_TSHNAME_MAX (DEL_MDNAME_MAX - (sizeof(".trashinfo") - 1)) // name.999
+#define DEL_OBJNAME_MAX (DEL_MDNAME_MAX - (sizeof(".999.trashinfo") - 1)) // name
+
 typedef struct
 {
 	int pfd;
 	int objtype;
-	char objname    [NAME_MAX];
+	char objname    [DEL_OBJNAME_MAX];
 	char objpath    [PATH_MAX];
-	char objtshname [NAME_MAX];
-	char objmdname  [NAME_MAX];
+	char objtshname [DEL_TSHNAME_MAX];
+	char objmdname  [DEL_MDNAME_MAX];
 } ObjectAttr;
 
 typedef struct  {

@@ -56,6 +56,11 @@ int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 		}
 		if (trashstat == 1 || metastat == 1)
 		{
+			if (uniqueValue > 999)
+			{
+				fprintf(stderr,"del: file not removed: too many trashed copies of '%s'\n", obj->objname);
+				return 1;
+			}
 			char id[32];
 			snprintf(id,sizeof(id),".%zu" , uniqueValue++);
 			if (catStrings(obj->objtshname, sizeof(obj->objtshname),obj->objname , id )) return 1;
