@@ -1,5 +1,6 @@
 #include <time.h>
 #include <errno.h>
+#include <error.h>
 #include <fcntl.h>
 #include <string.h>
 #include <stdio.h>
@@ -26,7 +27,7 @@ int objfdtype(int pdfd, char *name)
 	struct stat st;
 	if (fstatat(pdfd, name, &st, AT_SYMLINK_NOFOLLOW) == -1)
 	{
-		fprintf(stderr,"del: object '%s' stat: %s\n", name,strerror(errno));
+		error(0,errno,"'%s' stat", name);
 		return -1;
 	}
 	return S_ISDIR(st.st_mode);
@@ -58,7 +59,7 @@ int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 		{
 			if (uniqueValue > 999)
 			{
-				fprintf(stderr,"del: file not removed: too many trashed copies of '%s'\n", obj->objname);
+				error(0,0,"too many trashed copies of '%s'", obj->objname);
 				return 1;
 			}
 			char id[32];
@@ -67,7 +68,7 @@ int findTrashCandidate(ObjectAttr *obj,SystemPaths *syspaths)
 		}
 		else if (trashstat == -1 || metastat == -1)
 		{
-			fprintf(stderr,"del: %s\n",strerror(errno));
+			error(0,errno,"'%s' stat", obj->objname);
 			return 1;
 		}
 	}
@@ -93,7 +94,7 @@ int createmdfile(ObjectAttr *obj, SystemPaths *syspaths)
 		"%Y-%m-%dT%H:%M:%S\n", tm) == 0
 	   )
 	{
-		fprintf(stderr,"del: date retrival failed -> %s\n",strerror(errno));
+		error(0,errno,"date retrival failed");
         return 1;
     }
 

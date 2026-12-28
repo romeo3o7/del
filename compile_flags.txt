@@ -1,2 +1,10 @@
 -std=gnu23
 -D_GNU_SOURCE
+-Isrc/include
+-Weverything
+-Wno-padded
+-Wno-declaration-after-statement
+-Wno-unsafe-buffer-usage
+-Wno-pre-c11-compat
+-Wno-covered-switch-default
+-Wno-disabled-macro-expansion

@@ -1,7 +1,7 @@
 #include <string.h>
 #include <stdio.h>
-#include <fcntl.h>
 #include <unistd.h>
+#include <error.h>
 
 #include "include/flg.h"
 #include "include/gp.h"
@@ -19,11 +19,11 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 	if (argLen == 2 && arg[0] == '-' && arg[1] == '-') return DISABLE;
 
 	index++;
-	if (strcmp("-R",arg) == 0 )
+	if (strcmp("-r",arg) == 0 )
 	{
 		if (args[index] == NULL)
 		{
-			fprintf(stderr,"del: specify an object to restore\n");
+			error(0,0,"specify an object to restore");
 			return FAILURE;
 		}
 		while(args[index])
@@ -33,11 +33,11 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return status ? FAILURE : SUCCESS_EXIT;
 	}
 
-	else if (strcmp("-P",arg) == 0)
+	else if (strcmp("-p",arg) == 0)
 	{
 		if (args[index] == NULL)
 		{
-			fprintf(stderr,"del: specify an object to remove\n");
+			error(0,0,"specify an object to remove");
 			return FAILURE;
 		}
 
@@ -59,7 +59,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return status ? FAILURE : SUCCESS_EXIT;
 	}
 
-	else if (strcmp("-C",arg) == 0 )
+	else if (strcmp("-c",arg) == 0 )
 	{
 		int dirs[] = {syspaths->metafd, syspaths->trashfd};
 		int confstatus = conf("Are You Sure? all trash content will be removed");
@@ -75,7 +75,7 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return SUCCESS_CONTINUE;
 	}
 
-	else if (strcmp("-ls",arg) == 0 )
+	else if (strcmp("-l",arg) == 0 )
 	{
 		if (viewDir(syspaths->trashPath)) return FAILURE;
 		return SUCCESS_CONTINUE;
@@ -87,6 +87,6 @@ int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index , char **args)
 		return SUCCESS_CONTINUE;
 	}
 
-	fprintf(stderr,"del: flag not found\ntry 'del -h' for more information\n");
+	error(0,0,"del: flag not found\ntry 'del -h' for more information");
 	return FAILURE;
 }

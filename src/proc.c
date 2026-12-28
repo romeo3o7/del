@@ -1,9 +1,10 @@
 #include <stdio.h>
-#include <string.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/wait.h>
+#include <errno.h>
+#include <error.h>
 
 #include "include/proc.h"
 
@@ -13,11 +14,11 @@ int task(char*path,  char *argument[])
 	if (childProcess == 0)
 	{
 	    execvp(path, argument); // here child is gone if succesful
-	    fprintf(stderr, "del: child process failed: %s\n", strerror(errno));
+		error(0,errno,"child process failed");
 	    exit(EXIT_FAILURE);
 	} else if (childProcess == -1)
 	{
-	    fprintf(stderr, "child failed , fork stage\n");
+		error(0,errno,"failed to fork");
 	    return -1;
 	}
 	// parent

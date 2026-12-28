@@ -1,4 +1,5 @@
 #include <errno.h>
+#include <error.h>
 #include <fcntl.h>
 #include <string.h>
 #include <unistd.h>
@@ -18,20 +19,20 @@ static int parsemdfile(int fd, const char *objmdname,char *pathbuff, size_t path
 	size_t headsize = sizeof(header) - 1;
 	if (strncmp(data,header,headsize) != 0)
 	{
-		fprintf(stderr,"del: corrupted header in metadata file '%s'\n",objmdname);
+		error(0,0,"corrupted header in metadata file '%s'",objmdname);
 		return 1;
 	}
 	char *temp = data + headsize;
 	char *pathend = strchr(temp,'\n');
 	if (pathend == NULL || strncmp(pathend + 1,"DeletionDate=",13) != 0)
 	{
-		fprintf(stderr,"del: corrupted metadata file '%s'\n",objmdname);
+		error(0,0,"corrupted header in metadata file '%s'",objmdname);
 		return 1;
 	}
 	ptrdiff_t pathsize = pathend - temp;
 	if (pathsize == 0 || (size_t)pathsize + 1 > pathbuffsize)
 	{
-		fprintf(stderr,"del: path field size is empty or too large '%s'\n",objmdname);
+		error(0,0,"path field size is empty or too large '%s'",objmdname);
 		return 1;
 	}
 	memcpy(pathbuff,temp,(size_t)pathsize);
@@ -43,25 +44,21 @@ int rstObj(SystemPaths *syspaths, ObjectAttr *obj, const char* arg)
 {
 	char objoldpath [PATH_MAX];
 
-	if (strlen(arg) >= sizeof(obj->objname)) return 1;
+	if (strlen(arg) >= sizeof(obj->objtshname)) return 1;
 
 	if (mybasename(arg, obj->objname,sizeof(obj->objname)) ||
-		catStrings(obj->objmdname, sizeof(obj->objmdname), obj->objname, ".trashinfo") )
-	{
-		fprintf(stderr,"del: base name for '%s failed\n",arg);
-		return 1;
-	}
+		catStrings(obj->objmdname, sizeof(obj->objmdname), obj->objname, ".trashinfo") ) return 1;
 
 	if (parsemdfile(syspaths->metafd, obj->objmdname, objoldpath,sizeof(objoldpath))) return 1;
 
 	if (renameat2(syspaths->trashfd, obj->objname,AT_FDCWD,objoldpath,RENAME_NOREPLACE))
 	{
-		fprintf(stderr,"del: restoring failed: %s\n",strerror(errno));
+		error(0,errno,"restoring '%s' failed",obj->objname);
 		return 1;
 	}
 	if (unlinkat(syspaths->metafd,obj->objmdname,0) < 0)
 	{
-		fprintf(stderr,"del: removing md file failed: %s\n",strerror(errno));
+		error(0,errno,"removing metadata file '%s' failed",obj->objmdname);
 		return 1;
 	}
 	printf("Sucessfully restored '%s' to '%s'\n", obj->objname, objoldpath);

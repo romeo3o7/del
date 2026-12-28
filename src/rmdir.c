@@ -1,10 +1,8 @@
 #include <fcntl.h>
-#include <linux/openat2.h>
-#include <sys/syscall.h>
 #include <unistd.h>
-#include <stdio.h>
 #include <string.h>
 #include <errno.h>
+#include <error.h>
 #include <dirent.h>
 
 #include "include/rmdir.h"
@@ -30,7 +28,7 @@ int deldir(int pdfd)
 		nread = getdents64(pdfd, buf, sizeof(buf));
 		if (nread == -1)
 		{
-			fprintf(stderr,"del: obtaining entries failed: %s\n", strerror(errno));
+			error(0,errno,"reading a directory entries faialed");
 			return 1;
 		}
 		if (nread == 0) break;
@@ -55,7 +53,7 @@ int deldir(int pdfd)
 
 				if (unlinkat(pdfd, name, AT_REMOVEDIR) == -1)
 				{
-				    fprintf(stderr, "del: removing entry failed: %s\n", strerror(errno));
+					error(0,errno,"removing entry '%s' failed", name);
 					ABORT_ITERATION(status,1)
 				}
 			}
@@ -63,7 +61,7 @@ int deldir(int pdfd)
 			{
 				if (unlinkat(pdfd, name, 0) == -1)
 				{
-					fprintf(stderr,"del: removing entry failed: %s\n", strerror(errno));
+					error(0,errno,"removing entry '%s' failed", name);
 					ABORT_ITERATION(status,1)
 				}
 
@@ -88,7 +86,7 @@ int rmobj(ObjectAttr *obj)
 
 		if (unlinkat(obj->pfd, obj->objname, AT_REMOVEDIR) == -1)
 		{
-			fprintf(stderr, "del: removing entry failed: %s\n", strerror(errno));
+			error(0,errno,"removing entry '%s' failed", obj->objname);
 			status = 1;
 		}
 	}
@@ -96,7 +94,7 @@ int rmobj(ObjectAttr *obj)
 	{
 		if (unlinkat(obj->pfd, obj->objname, 0) == -1)
 		{
-			fprintf(stderr, "del: removing entry failed: %s\n", strerror(errno));
+			error(0,errno,"removing entry '%s' failed", obj->objname);
 			status = 1;
 		}
 	}

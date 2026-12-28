@@ -4,6 +4,7 @@
 #include <libgen.h>
 #include <string.h>
 #include <errno.h>
+#include <error.h>
 
 #include "include/objstat.h"
 #include "include/structure.h"
@@ -18,13 +19,13 @@ int getfdpath(int fd, char *dest, size_t destsize)
 
 	if (br == -1)
 	{
-	    fprintf(stderr, "del: obtaining path from fd: %s\n", strerror(errno));
+		error(0,errno,"reading link '%s'", buff);
 	    return 1;
 	}
 
 	if ((size_t)br == destsize)
 	{
-	    fprintf(stderr, "del: obtaining path from fd: Parent pathname too long\n");
+		error(0,0,"linked path truncated");
 	    return 1;
 	}
 	dest[br] = '\0';
@@ -39,7 +40,7 @@ int mybasename(const char *path, char *dest, size_t destsize)
 	char *base = basename(basebuff);
 	if (strlen(base) >= destsize)
 	{
-	    fprintf(stderr, "del: basename path: Filename too long\n");
+		error(0,0,"basename path too long");
 	    return 1;
 	}
 	strcpy(dest, base);
@@ -48,7 +49,7 @@ int mybasename(const char *path, char *dest, size_t destsize)
 		strcmp(dest, "..") == 0 ||
 		strcmp(dest, "/")  == 0)
 	{
-		fprintf(stderr,"deL: paths such as '.' or '..' or '/' are rejected\n");
+		error(0,0,"deL: paths such as '.' or '..' or '/' are rejected");
 		return 1;
 	}
 	return 0;
@@ -72,7 +73,7 @@ int processPath(const char *path, ObjectAttr *obj, const SystemPaths *syspaths)
 
 	if (obj->pfd < 0)
 	{
-		fprintf(stderr,"deL: processing path: %s\n" , strerror(errno));
+		error(0,errno,"opening parent directory");
 		return 1;
 	}
 	int objtype = objfdtype(obj->pfd, obj->objname);
@@ -91,7 +92,7 @@ int processPath(const char *path, ObjectAttr *obj, const SystemPaths *syspaths)
 
 	if (!ishomeparent)
 	{
-	    fprintf(stderr, "del: operation not allowed\n");
+		error(0,0,"operation not allowed");
 		ABORT_CLEAN(obj->pfd)
 	}
 

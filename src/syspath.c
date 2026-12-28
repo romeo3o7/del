@@ -1,7 +1,7 @@
 #include <string.h>
 #include <errno.h>
+#include <error.h>
 #include <stdlib.h>
-#include <stdio.h>
 #include <linux/limits.h>
 
 #include "include/gp.h"
@@ -33,13 +33,13 @@ int getsyspaths(SystemPaths *syspaths)
 	char *envhome = getenv("HOME");
 	if (!envhome || envhome[0] == '\0' || envhome[0] != '/')
 	{
-		fprintf(stderr,"del: User home directory not properly defined\n");
+		error(0,0,"User home directory not properly defined");
 		return 1;
 	}
 	int homefd = opendir_nolink(AT_FDCWD,0,envhome);
 	if (homefd < 0)
 	{
-		fprintf(stderr,"deL: obtaining user home directory '%s' failed: %s\n" , envhome, strerror(errno));
+		error(0,errno,"opening HOME '%s' failed", envhome);
 		return 1;
 	}
 	if (getfdpath(homefd, syspaths->homePath, sizeof(syspaths->homePath))) ABORT_CLEAN(homefd)
@@ -49,7 +49,7 @@ int getsyspaths(SystemPaths *syspaths)
 	syspaths->homelen = strlen(syspaths->homePath);
 	if (traildash(syspaths->homePath,syspaths->homelen,sizeof(syspaths->homePath)))
 	{
-		fprintf(stderr,"del: trailing dash failed");
+		error(0,0,"trailing dash failed");
 		return 1;
 	}
 	// -------------------------------
@@ -64,12 +64,12 @@ int getsyspaths(SystemPaths *syspaths)
 	{
 		size_t xdgSize = strlen(xdgData);
 		if (xdgSize >= sizeof(dataPath)) {
-			fprintf(stderr,"del: XDG_DATA Path is too Large\n");
+			error(0,0,"XDG_DATA Path is too Large");
 			return 1;
 		}
 		memcpy(dataPath,xdgData,xdgSize);
 		if (traildash(dataPath,xdgSize,sizeof(dataPath))) {
-			fprintf(stderr,"del: trailing dash failed");
+			error(0,0,"trailing dash failed");
 			return 1;
 		}
 	}
@@ -84,10 +84,9 @@ int getsyspaths(SystemPaths *syspaths)
 	syspaths->metafd = opendir_nolink(AT_FDCWD, 1, syspaths->metaPath);
 	if (syspaths->trashfd < 0 || syspaths->metafd < 0)
 	{
-		fprintf(stderr,"deL: obtaining trash directory failed: %s\n" , strerror(errno));
+		error(0,errno,"opening Trash directories '%s' failed", envhome);
 		return 1;
 	}
-
 	return 0;
 }
 

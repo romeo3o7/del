@@ -1,8 +1,9 @@
 #include <fcntl.h>
-#include <errno.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
+#include <errno.h>
+#include <error.h>
 
 #include "src/include/gp.h"
 #include "src/include/syspath.h"
@@ -12,11 +13,9 @@
 #include "src/include/objstat.h"
 
 int main(int argc, char *argv[]) {
+	program_invocation_name = "dhel";
 	if (argc == 1)
-	{
-		fprintf(stderr,"del: include an object to delete\ntry 'del -h' for more information\n");
-		return 1;
-	}
+		error(1, 0, "include an object to delete\ntry 'del -h' for more information");
 
 	if (strcmp("--help",argv[1]) == 0  ||
 		strcmp("-h",    argv[1]) == 0)
@@ -64,11 +63,11 @@ int main(int argc, char *argv[]) {
 
 		if (renameat2(obj.pfd, obj.objname, syspaths.trashfd, obj.objtshname, RENAME_NOREPLACE))
 		{
-			fprintf(stderr,"del: failed to move '%s'-> %s\n",obj.objname,strerror(errno));
+			error(0, 0, "failed to move '%s'", obj.objname);
+
 			if (unlinkat(syspaths.metafd, obj.objmdname, 0))
-			{
-				fprintf(stderr,"del: failed to remove orphaned '%s' -> %s\n",obj.objmdname, strerror(errno));
-			}
+				error(0, 0, "failed to remove orphaned '%s'", obj.objmdname);
+
 			ABORT_ITERATION_CLEAN(obj.pfd,status,1)
 		}
 		close(obj.pfd);

@@ -2,9 +2,6 @@
 #define STRUCTURE_H
 
 #include <linux/limits.h>
-#include <stdio.h>
-#include <string.h>
-
 #include <stddef.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -33,15 +30,6 @@ typedef struct  {
 	char homePath  [PATH_MAX];
 	size_t homelen;
 } SystemPaths;
-
-typedef enum
-{
-	SUCCESS_EXIT,
-	FAILURE,
-	SUCCESS_CONTINUE,
-	DISABLE,
-} FlagResult;
-
 
 static inline int opendir_nolink(int pfd, int read, const char *path)
 {
