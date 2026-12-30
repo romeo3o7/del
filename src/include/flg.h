@@ -10,6 +10,6 @@ typedef enum
 	DISABLE,
 } FlagResult;
 
-int flagHand(SystemPaths *syspaths, ObjectAttr *obj,int index , char **args);
+int flagHand(SystemPaths *syspaths, ObjectAttr *obj, int index, char **args);
 
 #endif

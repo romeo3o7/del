@@ -1,0 +1,40 @@
+Language: Cpp                      # these rules apply to C and C++ files
+BasedOnStyle: LLVM                 # defaults for anything not listed
+
+# Braces and indentation
+BreakBeforeBraces: Allman          # braces on their own line
+UseTab: Always                     # tabs for indenting and for alignment
+TabWidth: 4                        # how wide a tab counts
+IndentWidth: 4                     # one indent level
+ContinuationIndentWidth: 8         # extra indent for wrapped lines
+IndentCaseLabels: true             # indent case inside switch
+Cpp11BracedListStyle: false        # spaces inside { } initializers
+
+# Line layout
+ColumnLimit: 100                   # wrap lines longer than this
+MaxEmptyLinesToKeep: 1             # collapse runs of blank lines
+KeepEmptyLinesAtTheStartOfBlocks: false  # no blank line right after {
+
+# Short statements
+AllowShortFunctionsOnASingleLine: None   # function bodies always expand
+AllowShortIfStatementsOnASingleLine: Never  # body goes on the next line
+AllowShortLoopsOnASingleLine: false      # same for loops
+AllowShortBlocksOnASingleLine: Never     # same for { } blocks
+AllowShortCaseLabelsOnASingleLine: false # one statement per line in cases
+
+# Spacing
+PointerAlignment: Right            # char *p
+SpaceBeforeParens: ControlStatements  # if (x), but func(x)
+SpacesInParentheses: false         # (x), not ( x )
+SpaceAfterCStyleCast: false        # (int)x, not (int) x
+
+# Declarations and arguments
+BinPackArguments: true             # wrapped call args may share a line
+BinPackParameters: true            # same for function parameters
+
+# Alignment
+AlignConsecutiveMacros: Consecutive        # line up #define values
+AlignConsecutiveDeclarations: None  # line up declared names Consecutive
+AlignEscapedNewlines: Left         # macro backslashes stay near the code
+
+SortIncludes: Never                # keep your #include order

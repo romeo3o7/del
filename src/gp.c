@@ -1,30 +1,30 @@
-#include <string.h>
-#include <unistd.h>
 #include <ctype.h>
-#include <stdio.h>
 #include <errno.h>
 #include <error.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
 
 #include "include/gp.h"
 
 void usage(void)
 {
-	char msg[] =
-		"del [Flag] [objects]...\n\n"
-		"  -p\t Permanently Remove an Object\n"
-		"  -r\t Restore an Object\n"
-		"  -c\t Clear All Trash Content\n"
-		"  -l\t View Trash Content\n";
-	if (write(1,msg,sizeof(msg) - 1) == -1)
-		error(0,errno,"write failed");
+	char msg[] = "del [Flag] [objects]...\n\n"
+				 "  -p\t Permanently Remove an Object\n"
+				 "  -r\t Restore an Object\n"
+				 "  -c\t Clear All Trash Content\n"
+				 "  -l\t View Trash Content\n";
+	if (write(1, msg, sizeof(msg) - 1) == -1)
+		error(0, errno, "write failed");
 }
 
 int conf(const char *prompt)
 {
-	printf("%s - [y/n]: " , prompt);
+	printf("%s - [y/n]: ", prompt);
 	int in = tolower(getc(stdin));
 	int c;
-	while ((c = getc(stdin)) != '\n' && c != EOF);
+	while ((c = getc(stdin)) != '\n' && c != EOF)
+		;
 	switch (in)
 	{
 		case 'y':
@@ -38,17 +38,18 @@ int conf(const char *prompt)
 
 int catStrings(char *dest, size_t destSize, const char *s1, const char *s2)
 {
-	if(destSize == 0) return 1;
+	if (destSize == 0)
+		return 1;
 	size_t s1Size = strlen(s1);
 	size_t s2Size = strlen(s2);
-	if (s1Size + s2Size + 1 > destSize )
+	if (s1Size + s2Size + 1 > destSize)
 	{
-		error(0,0,"catStrings, argument too large");
+		error(0, 0, "catStrings, argument too large");
 		return 1;
 	}
 
-	memcpy(dest,s1,s1Size);
-	memcpy(dest + s1Size ,s2,s2Size);
+	memcpy(dest, s1, s1Size);
+	memcpy(dest + s1Size, s2, s2Size);
 	dest[s1Size + s2Size] = '\0';
 	return 0;
 }
